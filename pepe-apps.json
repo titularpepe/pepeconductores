@@ -4,12 +4,14 @@
     {
       "id": "conductores",
       "disponible": true,
-      "estado": "oficial"
+      "estado": "oficial",
+      "versionCode": 60
     },
     {
       "id": "pasajeros",
       "disponible": true,
-      "estado": "oficial"
+      "estado": "oficial",
+      "versionCode": 99
     },
     {
       "id": "gastos",
