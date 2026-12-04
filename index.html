@@ -357,7 +357,8 @@ footer { padding: 2rem 5%; border-top: 1px solid rgba(255,255,255,0.06); display
   animation:rgBrillo 2.8s ease-in-out infinite; transition:transform .2s; }
 .regalo-ref.visible { display:flex; }
 .hero-visual:has(.regalo-ref.visible) { flex-direction:column; gap:1.4rem; }
-.hero-visual .regalo-ref { margin:0; width:min(400px,100%); }
+.hero-visual .regalo-ref { margin:0; width:min(400px,100%); position:relative; top:-150px; }
+@media (max-width: 900px) { .hero-visual .regalo-ref { top:0; } }
 .regalo-ref:hover { transform:translateY(-3px) scale(1.02); }
 .regalo-ref::after { content:''; position:absolute; top:0; left:-60%; width:40%; height:100%;
   background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent); animation:rgReflejo 3.5s ease-in-out infinite; }
