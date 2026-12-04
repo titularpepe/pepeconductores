@@ -389,7 +389,12 @@ footer { padding: 2rem 5%; border-top: 1px solid rgba(255,255,255,0.06); display
   animation:rgBrillo 2.8s ease-in-out infinite; transition:transform .2s; }
 .regalo-ref.visible { display:flex; }
 .hero-visual:has(.regalo-ref.visible) { flex-direction:column; gap:1.4rem; }
-.hero-visual .regalo-ref { margin:0; width:min(400px,100%); position:relative; top:-150px; }
+.hero-visual .regalo-ref { margin:0; width:min(400px,100%); }
+/* (2026-12-04, pedido del dueño) Columna derecha arriba de todo: regalo casi al borde, tarjeta pegada abajo, espacio libre debajo */
+@media (min-width: 901px) {
+  .hero-visual { align-self:start; flex-direction:column; justify-content:flex-start; gap:1.1rem; margin-top:-2.6rem; }
+  .hero-visual .float-1 { top:auto; bottom:52%; right:-40px; }
+}
 @media (max-width: 900px) { .hero-visual .regalo-ref { top:0; } }
 .regalo-ref:hover { transform:translateY(-3px) scale(1.02); }
 .regalo-ref::after { content:''; position:absolute; top:0; left:-60%; width:40%; height:100%;
