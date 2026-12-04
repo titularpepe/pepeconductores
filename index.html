@@ -1512,8 +1512,22 @@ nav{top:34px !important;}
   window.abrirRegaloReferidos = function(ev){
     if (ev) ev.preventDefault();
     var u = firebase.auth().currentUser;
-    if (!u) { sessionStorage.setItem('pepe_ir_referidos','1'); alert('Para invitar amigos primero iniciá sesión con tu cuenta de Pepe.'); openLogin(); return false; }
     var modal = document.getElementById('rg-modal'), cod = document.getElementById('rg-modal-codigo');
+    var txt = document.getElementById('rg-modal-txt'), bWa = document.getElementById('rg-b-wa'), bCop = document.getElementById('rg-b-copiar');
+    if (!u) {
+      // Sin sesión: misma ventanita de Pepe (no el cartel del navegador) con botón para entrar.
+      sessionStorage.setItem('pepe_ir_referidos','1');
+      document.getElementById('rg-modal-titulo').textContent = '🎁 Invitá amigos y ganá';
+      txt.textContent = 'Para ver tu código y compartirlo, primero iniciá sesión con tu cuenta de Pepe.';
+      cod.style.display = 'none'; bWa.style.display = 'none';
+      bCop.textContent = '🔑 Iniciar sesión';
+      bCop.onclick = function(){ modal.classList.remove('visible'); openLogin(); };
+      modal.classList.add('visible');
+      return false;
+    }
+    document.getElementById('rg-modal-titulo').textContent = '🎁 Tu código para invitar';
+    txt.textContent = 'Compartilo: tu amigo lo carga antes de su primer viaje y los dos ganan premios.';
+    cod.style.display = ''; bWa.style.display = ''; bCop.textContent = '📋 Copiar enlace'; bCop.onclick = null;
     cod.textContent = '…'; modal.classList.add('visible');
     db.collection('conductores').doc(u.uid).get().then(function(s){ return s.exists ? 'conductor' : 'pasajero'; }, function(){ return 'pasajero'; })
       .then(function(rol){ return firebase.app().functions('us-central1').httpsCallable('referidos')({ accion:'miCodigo', rol: rol }); })
@@ -2701,7 +2715,7 @@ function sincronizarMenoresDesdeFirestore(uid) {
 <!-- (2026-12-04, pedido del dueño) Ventanita de "tu código de referidos" (solo con la sesión iniciada) -->
 <div class="rg-modal" id="rg-modal" onclick="if(event.target===this)this.classList.remove('visible')">
   <div class="rg-modal-caja">
-    <h3>🎁 Tu código para invitar</h3>
+    <h3 id="rg-modal-titulo">🎁 Tu código para invitar</h3>
     <p id="rg-modal-txt">Compartilo: tu amigo lo carga antes de su primer viaje y los dos ganan premios.</p>
     <div class="rg-modal-codigo" id="rg-modal-codigo">…</div>
     <button class="rg-b-wa" id="rg-b-wa">📲 Compartir por WhatsApp</button>
