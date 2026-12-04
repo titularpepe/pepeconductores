@@ -350,6 +350,38 @@ footer { padding: 2rem 5%; border-top: 1px solid rgba(255,255,255,0.06); display
   .mobile-tabs-bar { display: flex !important; }
 }
 .mobile-tabs-bar { display: none; overflow-x: auto; gap: 4px; padding: 0.5rem 5%; background: var(--gris); border-bottom: 1px solid rgba(255,255,255,0.06); position: fixed; top: 62px; left:0; right:0; z-index:99; }
+/* (2026-12-04) Tarjeta del inicio estilo pantalla de la app */
+.app-card.tel { width:290px; padding:1.1rem 1.25rem 1.3rem; border-radius:30px; position:relative;
+  background:linear-gradient(160deg,#1c1c1c,#121212); border:1px solid rgba(245,216,0,.22);
+  box-shadow:0 30px 70px rgba(0,0,0,.6), 0 0 0 6px #0a0a0a, 0 0 0 7px rgba(255,255,255,.06), 0 0 50px rgba(245,216,0,.08); animation:telFlota 6s ease-in-out infinite; }
+.tel-notch { width:80px; height:6px; border-radius:6px; background:#2a2a2a; margin:0 auto .9rem; }
+.app-card.tel .app-card-header { margin-bottom:.8rem; }
+.tel-mapa { position:relative; width:250px; height:150px; border-radius:16px; overflow:hidden; margin-bottom:.9rem; box-shadow:inset 0 0 0 1px rgba(255,255,255,.06); }
+.tel-mapa svg { display:block; }
+.tel-ruta { stroke-dasharray:320; stroke-dashoffset:320; animation:telDibuja 6s ease-in-out infinite; filter:drop-shadow(0 0 4px rgba(245,216,0,.6)); }
+.tel-pulso { transform-origin:30px 122px; animation:telPulso 1.8s ease-out infinite; }
+.tel-auto { position:absolute; left:0; top:0; width:24px; height:14px; offset-rotate:auto; offset-distance:0%; animation:telAnda 6s ease-in-out infinite; filter:drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+.tel-auto svg { display:block; }
+.tel-eta { position:absolute; right:8px; bottom:8px; background:rgba(12,12,12,.85); border:1px solid rgba(245,216,0,.35); color:var(--amarillo); font-size:.7rem; font-weight:700; padding:3px 8px; border-radius:100px; }
+.tel-chofer { display:flex; align-items:center; gap:.65rem; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:.6rem .7rem; margin-bottom:.8rem; }
+.tel-avatar { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--amarillo),var(--naranja)); color:#0c0c0c; font-weight:900; font-size:.85rem; display:flex; align-items:center; justify-content:center; flex:0 0 36px; }
+.tel-chofer-datos { flex:1; min-width:0; line-height:1.2; }
+.tel-chofer-datos b { font-size:.88rem; display:block; }
+.tel-chofer-datos b span { color:var(--amarillo); font-size:.75rem; margin-left:4px; }
+.tel-chofer-datos small { font-size:.66rem; color:var(--texto-apagado); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
+.tel-verif { width:22px; height:22px; border-radius:50%; background:rgba(37,211,102,.15); color:#25D366; font-size:.75rem; font-weight:900; display:flex; align-items:center; justify-content:center; }
+.tel-total { display:flex; align-items:flex-end; justify-content:space-between; gap:.5rem; margin-bottom:.9rem; }
+.tel-total small { font-size:.62rem; color:var(--texto-apagado); text-transform:uppercase; letter-spacing:1px; }
+.tel-total b { display:block; font-family:'Barlow Condensed',sans-serif; font-size:2rem; font-weight:900; color:var(--amarillo); line-height:1; }
+.tel-chips { display:flex; flex-direction:column; gap:4px; align-items:flex-end; }
+.tel-chips > span { font-size:.66rem; background:rgba(255,255,255,.06); border-radius:100px; padding:3px 8px; white-space:nowrap; }
+.tel-btn { position:relative; overflow:hidden; border-radius:12px; padding:.85rem; font-size:.95rem; background:linear-gradient(90deg,var(--amarillo),#ffc400); box-shadow:0 8px 20px rgba(245,216,0,.25); }
+.tel-btn::after { content:''; position:absolute; top:0; left:-50%; width:35%; height:100%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent); animation:rgReflejo 3s ease-in-out infinite; }
+@keyframes telAnda { 0%,8% { offset-distance:0%; } 75%,100% { offset-distance:100%; } }
+@keyframes telDibuja { 0%,8% { stroke-dashoffset:320; } 75%,100% { stroke-dashoffset:0; } }
+@keyframes telPulso { 0% { transform:scale(.6); opacity:.6; } 100% { transform:scale(2.2); opacity:0; } }
+@keyframes telFlota { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .app-card.tel, .tel-ruta, .tel-auto, .tel-pulso, .tel-btn::after { animation:none !important; } .tel-ruta { stroke-dashoffset:0; } .tel-auto { offset-distance:60%; } }
 /* (2026-12-04, pedido del dueño) Caja de regalo animada de REFERIDOS: aparece solo con config/referidos.activo */
 .regalo-ref { display:none; align-items:center; gap:1rem; margin-top:1.4rem; padding:.9rem 1.3rem .9rem 1rem; max-width:520px;
   background:linear-gradient(135deg,rgba(245,216,0,.14),rgba(255,77,0,.12)); border:1.5px solid var(--amarillo); border-radius:16px;
@@ -502,16 +534,39 @@ nav{top:34px !important;}
         <span class="rg-flecha" aria-hidden="true">→</span>
       </a>
       <div class="float float-1"><div class="float-val"><span data-tarifa="primer_km">$1.100</span></div><div class="float-lbl">Primer km total</div></div>
-      <div class="app-card">
+      <!-- (2026-12-04, pedido del dueño) Tarjeta del inicio rediseñada: pantalla de la app con mapa, ruta y autito andando -->
+      <div class="app-card tel">
+        <div class="tel-notch"></div>
         <div class="app-card-header"><div class="app-card-logo">PEPE</div><div class="live-badge"><span class="live-dot"></span>EN VIVO</div></div>
-        <div class="map-box"><div class="map-lines"></div><div class="route-line"></div><div class="pin pin-start"></div><div class="pin pin-end"></div><div class="car-dot">🚗</div></div>
-        <div class="trip-info">
-          <div class="trip-item"><div class="trip-item-label">Distancia</div><div class="trip-item-val">3.2 km</div></div>
-          <div class="trip-item"><div class="trip-item-label">Costo total</div><div class="trip-item-val y"><span data-tarifa="ejemplo_3_2km">$2.860</span></div></div>
-          <div class="trip-item"><div class="trip-item-label">ETA</div><div class="trip-item-val">4 min</div></div>
-          <div class="trip-item"><div class="trip-item-label">Solicitud</div><div class="trip-item-val y"><span data-tarifa="servicio_efectivo">$300</span></div></div>
+        <div class="tel-mapa">
+          <svg viewBox="0 0 250 150" width="250" height="150" aria-hidden="true">
+            <rect width="250" height="150" fill="#151a26"/>
+            <path d="M150 0 L250 0 L250 60 Q200 70 170 40 Z" fill="#17301f"/>
+            <path d="M0 100 Q60 95 90 150 L0 150 Z" fill="#14283a"/>
+            <g stroke="#232b3d" stroke-width="7" fill="none" stroke-linecap="round">
+              <path d="M0 40 L250 70"/><path d="M60 0 L90 150"/><path d="M170 0 L150 150"/><path d="M0 125 L250 110"/>
+            </g>
+            <g stroke="#1d2433" stroke-width="3" fill="none"><path d="M0 15 L250 25"/><path d="M120 0 L115 150"/><path d="M215 0 L230 150"/><path d="M0 75 L250 92"/></g>
+            <path d="M30 122 C 62 122, 66 86, 104 84 S 160 52, 218 30" stroke="#f5d800" stroke-opacity=".18" stroke-width="10" fill="none" stroke-linecap="round"/>
+            <path d="M30 122 C 62 122, 66 86, 104 84 S 160 52, 218 30" stroke="#f5d800" stroke-width="3.5" fill="none" stroke-linecap="round" class="tel-ruta"/>
+            <circle cx="30" cy="122" r="9" fill="#f5d800" opacity=".25" class="tel-pulso"/>
+            <circle cx="30" cy="122" r="5" fill="#f5d800" stroke="#0c0c0c" stroke-width="2"/>
+            <path d="M218 30 l0 -16" stroke="#ff4d00" stroke-width="2"/><path d="M218 14 l11 4 l-11 4 z" fill="#ff4d00"/>
+            <circle cx="218" cy="30" r="3.5" fill="#ff4d00"/>
+          </svg>
+          <div class="tel-auto" style="offset-path:path('M30 122 C 62 122, 66 86, 104 84 S 160 52, 218 30')"><svg viewBox="0 0 24 14" width="24" height="14"><rect x="1" y="1" width="22" height="12" rx="4" fill="#f5d800"/><rect x="13" y="2.5" width="5" height="9" rx="1.5" fill="#0c0c0c" opacity=".75"/><rect x="4" y="3" width="4" height="8" rx="1.2" fill="#0c0c0c" opacity=".45"/></svg></div>
+          <div class="tel-eta">🕒 4 min</div>
         </div>
-        <button class="confirm-btn">Confirmar viaje</button>
+        <div class="tel-chofer">
+          <div class="tel-avatar">JP</div>
+          <div class="tel-chofer-datos"><b>Juan P. <span>★ 4.9</span></b><small>VW Gol · Blanco · AB 123 CD</small></div>
+          <div class="tel-verif">✓</div>
+        </div>
+        <div class="tel-total">
+          <div><small>Costo total</small><b><span data-tarifa="ejemplo_3_2km">$2.860</span></b></div>
+          <div class="tel-chips"><span>📍 3.2 km</span><span>Solicitud <span data-tarifa="servicio_efectivo">$300</span></span></div>
+        </div>
+        <button class="confirm-btn tel-btn">Confirmar viaje</button>
       </div>
       <div class="float float-2"><div class="float-val">✓ Verificado</div><div class="float-lbl">Conductor habilitado</div></div>
     </div>
