@@ -1503,10 +1503,16 @@ nav{top:34px !important;}
   }, function(){});
   // Al tocar la caja: SIN sesión → pide iniciar sesión. CON sesión → el servidor (función "referidos")
   // da el código de ESA cuenta (conductor si tiene doc en conductores, si no pasajero) para compartir.
+  // Después de iniciar sesión: si la persona venía de tocar la caja de regalo, la llevamos a su código;
+  // si no, al perfil como siempre.
+  window.irTrasLogin = function(){
+    if (sessionStorage.getItem('pepe_ir_referidos')) { sessionStorage.removeItem('pepe_ir_referidos'); window.abrirRegaloReferidos(); return; }
+    window.location.href = '/perfil.html';
+  };
   window.abrirRegaloReferidos = function(ev){
     if (ev) ev.preventDefault();
     var u = firebase.auth().currentUser;
-    if (!u) { alert('Para invitar amigos primero iniciá sesión con tu cuenta de Pepe.'); openLogin(); return false; }
+    if (!u) { sessionStorage.setItem('pepe_ir_referidos','1'); alert('Para invitar amigos primero iniciá sesión con tu cuenta de Pepe.'); openLogin(); return false; }
     var modal = document.getElementById('rg-modal'), cod = document.getElementById('rg-modal-codigo');
     cod.textContent = '…'; modal.classList.add('visible');
     db.collection('conductores').doc(u.uid).get().then(function(s){ return s.exists ? 'conductor' : 'pasajero'; }, function(){ return 'pasajero'; })
@@ -1727,7 +1733,7 @@ nav{top:34px !important;}
       _loginFails = 0;
       btn.disabled = false; btn.textContent = 'Ingresar →';
       closeLogin();
-      window.location.href = '/perfil.html';
+      irTrasLogin();
     } catch(e) {
       _loginFails++;
       if (_loginFails >= 5) {
@@ -1884,7 +1890,7 @@ nav{top:34px !important;}
         // Email ya verificado (cuenta existente que agrega el otro rol) → crear el perfil directo
         await crearPerfilRegistro();
         closeLogin();
-        window.location.href = '/perfil.html';
+        irTrasLogin();
       }
       btn.disabled = false; btn.textContent = 'Crear cuenta →';
     } catch(e) {
@@ -1910,7 +1916,7 @@ nav{top:34px !important;}
       }
       await crearPerfilRegistro();
       closeLogin();
-      window.location.href = '/perfil.html';
+      irTrasLogin();
     } catch(e) {
       btn.disabled = false; btn.textContent = 'Ya verifiqué, continuar →';
       showError('Error al crear el perfil. Intentá de nuevo.');
@@ -1967,7 +1973,7 @@ nav{top:34px !important;}
         throw ePop;
       }
       closeLogin();
-      window.location.href = '/perfil.html';
+      irTrasLogin();
     } catch(e) {
       if (btn) btn.disabled = false;
       if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return;
@@ -2015,7 +2021,7 @@ nav{top:34px !important;}
 
   // ── Vuelta del login con Google en celular (redirect) ──
   getRedirectResult(auth).then((result) => {
-    if (result && result.user) window.location.href = '/perfil.html';
+    if (result && result.user) irTrasLogin();
   }).catch((e) => console.warn('Redirect result error:', e.message));
 
   // ── Cookies ──
