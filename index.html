@@ -350,6 +350,46 @@ footer { padding: 2rem 5%; border-top: 1px solid rgba(255,255,255,0.06); display
   .mobile-tabs-bar { display: flex !important; }
 }
 .mobile-tabs-bar { display: none; overflow-x: auto; gap: 4px; padding: 0.5rem 5%; background: var(--gris); border-bottom: 1px solid rgba(255,255,255,0.06); position: fixed; top: 62px; left:0; right:0; z-index:99; }
+/* (2026-12-04, pedido del dueño) Caja de regalo animada de REFERIDOS: aparece solo con config/referidos.activo */
+.regalo-ref { display:none; align-items:center; gap:1rem; margin-top:1.4rem; padding:.9rem 1.3rem .9rem 1rem; max-width:520px;
+  background:linear-gradient(135deg,rgba(245,216,0,.14),rgba(255,77,0,.12)); border:1.5px solid var(--amarillo); border-radius:16px;
+  color:var(--blanco); text-decoration:none; position:relative; overflow:hidden; box-shadow:0 0 0 rgba(245,216,0,.0);
+  animation:rgBrillo 2.8s ease-in-out infinite; transition:transform .2s; }
+.regalo-ref.visible { display:flex; }
+.regalo-ref:hover { transform:translateY(-3px) scale(1.02); }
+.regalo-ref::after { content:''; position:absolute; top:0; left:-60%; width:40%; height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent); animation:rgReflejo 3.5s ease-in-out infinite; }
+.rg-caja { position:relative; width:62px; height:62px; flex:0 0 62px; animation:rgSalto 1.6s ease-in-out infinite; }
+.rg-cuerpo { position:absolute; bottom:0; left:6px; width:50px; height:36px; background:var(--amarillo); border-radius:0 0 6px 6px;
+  box-shadow:inset -6px 0 0 rgba(0,0,0,.12); }
+.rg-cuerpo::before { content:''; position:absolute; left:50%; top:0; width:10px; height:100%; margin-left:-5px; background:var(--naranja); }
+.rg-tapa { position:absolute; bottom:34px; left:2px; width:58px; height:14px; background:var(--amarillo); border-radius:4px;
+  box-shadow:inset -6px 0 0 rgba(0,0,0,.12); transform-origin:15% 100%; animation:rgTapa 1.6s ease-in-out infinite; }
+.rg-tapa::before { content:''; position:absolute; left:50%; top:0; width:10px; height:100%; margin-left:-5px; background:var(--naranja); }
+.rg-mono { position:absolute; bottom:12px; left:50%; width:0; height:0; }
+.rg-mono::before, .rg-mono::after { content:''; position:absolute; bottom:0; width:16px; height:12px; border:4px solid var(--naranja); border-radius:50% 50% 0 50%; }
+.rg-mono::before { right:0; transform:rotate(-20deg); }
+.rg-mono::after { left:0; border-radius:50% 50% 50% 0; transform:rotate(20deg); }
+.rg-chispa { position:absolute; font-size:13px; opacity:0; animation:rgChispa 1.6s ease-out infinite; pointer-events:none; }
+.rg-chispa.c1 { left:8px; top:4px; } .rg-chispa.c2 { left:30px; top:-6px; animation-delay:.25s; } .rg-chispa.c3 { left:48px; top:6px; animation-delay:.5s; }
+.rg-texto b { display:block; font-family:'Barlow Condensed',sans-serif; font-size:1.35rem; font-weight:800; letter-spacing:.3px; color:var(--amarillo); line-height:1.1; }
+.rg-texto span { font-size:.88rem; opacity:.85; }
+.rg-flecha { margin-left:auto; font-size:1.4rem; color:var(--amarillo); animation:rgFlecha 1.2s ease-in-out infinite; }
+@keyframes rgSalto { 0%,100% { transform:translateY(0) rotate(0); } 20% { transform:translateY(-6px) rotate(-6deg); } 40% { transform:translateY(0) rotate(5deg); } 55% { transform:rotate(-3deg); } 70% { transform:rotate(0); } }
+@keyframes rgTapa { 0%,15%,100% { transform:translateY(0) rotate(0); } 30% { transform:translateY(-10px) rotate(-18deg); } 50% { transform:translateY(-4px) rotate(-8deg); } 65% { transform:translateY(0) rotate(0); } }
+@keyframes rgChispa { 0%,20% { opacity:0; transform:translateY(6px) scale(.4); } 40% { opacity:1; transform:translateY(-8px) scale(1); } 80%,100% { opacity:0; transform:translateY(-20px) scale(.6); } }
+@keyframes rgBrillo { 0%,100% { box-shadow:0 0 0 rgba(245,216,0,0); } 50% { box-shadow:0 0 22px rgba(245,216,0,.35); } }
+@keyframes rgReflejo { 0%,60% { left:-60%; } 100% { left:130%; } }
+@keyframes rgFlecha { 0%,100% { transform:translateX(0); } 50% { transform:translateX(5px); } }
+.rg-modal { position:fixed; inset:0; background:rgba(0,0,0,.75); display:none; align-items:center; justify-content:center; z-index:9999; padding:1rem; }
+.rg-modal.visible { display:flex; }
+.rg-modal-caja { background:var(--gris); border:1.5px solid var(--amarillo); border-radius:18px; padding:1.6rem 1.4rem; max-width:380px; width:100%; text-align:center; color:var(--blanco); }
+.rg-modal-caja h3 { font-family:'Barlow Condensed',sans-serif; font-size:1.7rem; color:var(--amarillo); margin:0 0 .4rem; }
+.rg-modal-caja p { font-size:.92rem; opacity:.85; margin:.3rem 0 1rem; line-height:1.4; }
+.rg-modal-codigo { font-family:'Barlow Condensed',sans-serif; font-size:2.4rem; font-weight:900; letter-spacing:3px; color:var(--amarillo); border:2px dashed rgba(245,216,0,.5); border-radius:12px; padding:.4rem; margin-bottom:1rem; }
+.rg-modal-caja button { width:100%; margin-top:.5rem; padding:.8rem; border-radius:10px; border:none; font-weight:700; font-size:1rem; cursor:pointer; }
+.rg-b-wa { background:#25D366; color:#000; } .rg-b-copiar { background:var(--amarillo); color:#000; } .rg-b-cerrar { background:transparent; color:var(--blanco); border:1px solid rgba(255,255,255,.25) !important; }
+@media (prefers-reduced-motion: reduce) { .regalo-ref, .regalo-ref *, .regalo-ref::after { animation:none !important; } .rg-chispa { opacity:1; } }
 </style>
 </head>
 <body>
@@ -441,6 +481,16 @@ nav{top:34px !important;}
         <!-- (2026-11-26, pedido del dueño) Canal de WhatsApp de Pepe -->
         <a href="https://whatsapp.com/channel/0029Vb8iVWuF1YlbAQPrpe0a" target="_blank" rel="noopener" class="btn-outline"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25D366"/><path d="M7 10.5h2.2l3.8-3v9l-3.8-3H7z M15 9.2a3.6 3.6 0 0 1 0 5.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg> Canal de WhatsApp</a>
       </div>
+      <!-- (2026-12-04, pedido del dueño) Caja de regalo de REFERIDOS (se muestra sola si config/referidos.activo) -->
+      <a href="/referidos.html" class="regalo-ref" id="regalo-referidos" aria-label="Invitá amigos y ganá premios" onclick="return abrirRegaloReferidos(event)">
+        <div class="rg-caja" aria-hidden="true">
+          <span class="rg-chispa c1">✨</span><span class="rg-chispa c2">⭐</span><span class="rg-chispa c3">✨</span>
+          <div class="rg-cuerpo"></div>
+          <div class="rg-tapa"><div class="rg-mono"></div></div>
+        </div>
+        <div class="rg-texto"><b>¡Invitá amigos y ganá!</b><span>Viajes sin costo de servicio para vos y para quien invitás</span></div>
+        <span class="rg-flecha" aria-hidden="true">→</span>
+      </a>
       <div class="hero-stats">
         <div><div class="stat-num"><span data-tarifa="servicio_efectivo">$300</span></div><div class="stat-label">Costo fijo por solicitud</div></div>
         <div><div class="stat-num"><span data-tarifa="auto">$800</span></div><div class="stat-label">Tarifa por kilómetro</div></div>
@@ -1443,6 +1493,35 @@ nav{top:34px !important;}
   const auth = getAuth(app);
   const db = getFirestore(app);
   const storage = getStorage(app);
+  // (2026-12-04, pedido del dueño) Caja de regalo de referidos: en vivo con el interruptor de Superpepe → Referidos.
+  db.collection('config').doc('referidos').onSnapshot(function(s){
+    var el = document.getElementById('regalo-referidos');
+    if (el) el.classList.toggle('visible', !!(s.exists && (s.data()||{}).activo === true));
+  }, function(){});
+  // Al tocar la caja: SIN sesión → pide iniciar sesión. CON sesión → el servidor (función "referidos")
+  // da el código de ESA cuenta (conductor si tiene doc en conductores, si no pasajero) para compartir.
+  window.abrirRegaloReferidos = function(ev){
+    if (ev) ev.preventDefault();
+    var u = firebase.auth().currentUser;
+    if (!u) { alert('Para invitar amigos primero iniciá sesión con tu cuenta de Pepe.'); openLogin(); return false; }
+    var modal = document.getElementById('rg-modal'), cod = document.getElementById('rg-modal-codigo');
+    cod.textContent = '…'; modal.classList.add('visible');
+    db.collection('conductores').doc(u.uid).get().then(function(s){ return s.exists ? 'conductor' : 'pasajero'; }, function(){ return 'pasajero'; })
+      .then(function(rol){ return firebase.app().functions('us-central1').httpsCallable('referidos')({ accion:'miCodigo', rol: rol }); })
+      .then(function(r){
+        var c = r && r.data && r.data.codigo;
+        if (!c) { cod.textContent = '—'; document.getElementById('rg-modal-txt').textContent = 'Las invitaciones están pausadas por ahora.'; return; }
+        cod.textContent = c;
+        var link = 'https://pepeconductores.com/referidos.html?c=' + encodeURIComponent(c);
+        var msg = '¡Te invito a Pepe, la app de viajes de Salta! 🚕 Usá mi código ' + c + ' y tenés premios: ' + link;
+        document.getElementById('rg-b-wa').onclick = function(){ window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener'); };
+        document.getElementById('rg-b-copiar').onclick = function(){
+          var b = this; (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function(){ b.textContent = '✅ Enlace copiado'; }, function(){ b.textContent = link; });
+        };
+      })
+      .catch(function(){ cod.textContent = '—'; document.getElementById('rg-modal-txt').textContent = 'No pudimos traer tu código. Probá de nuevo en un rato.'; });
+    return false;
+  };
 
   // Links de descarga: se administran desde el panel admin (superpepe → ⬇️ Descargas) y se
   // guardan en Firestore (config/descargas). La web los toma solos, sin tocar código.
@@ -2610,5 +2689,16 @@ function sincronizarMenoresDesdeFirestore(uid) {
 
 </script>
 <div id="visitas-final" style="text-align:center;padding:1.5rem;font-size:0.8rem;color:rgba(247,244,238,0.4);border-top:1px solid rgba(255,255,255,0.05);">👁️ — visitas</div>
+<!-- (2026-12-04, pedido del dueño) Ventanita de "tu código de referidos" (solo con la sesión iniciada) -->
+<div class="rg-modal" id="rg-modal" onclick="if(event.target===this)this.classList.remove('visible')">
+  <div class="rg-modal-caja">
+    <h3>🎁 Tu código para invitar</h3>
+    <p id="rg-modal-txt">Compartilo: tu amigo lo carga antes de su primer viaje y los dos ganan premios.</p>
+    <div class="rg-modal-codigo" id="rg-modal-codigo">…</div>
+    <button class="rg-b-wa" id="rg-b-wa">📲 Compartir por WhatsApp</button>
+    <button class="rg-b-copiar" id="rg-b-copiar">📋 Copiar enlace</button>
+    <button class="rg-b-cerrar" onclick="document.getElementById('rg-modal').classList.remove('visible')">Cerrar</button>
+  </div>
+</div>
 </body>
 </html>
