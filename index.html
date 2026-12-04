@@ -382,6 +382,10 @@ footer { padding: 2rem 5%; border-top: 1px solid rgba(255,255,255,0.06); display
 @keyframes telPulso { 0% { transform:scale(.6); opacity:.6; } 100% { transform:scale(2.2); opacity:0; } }
 @keyframes telFlota { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .app-card.tel, .tel-ruta, .tel-auto, .tel-pulso, .tel-btn::after { animation:none !important; } .tel-ruta { stroke-dashoffset:0; } .tel-auto { offset-distance:60%; } }
+.tel-abajo { width:min(400px,100%); display:flex; flex-direction:column; gap:.6rem; }
+.tel-abajo-botones { display:flex; flex-direction:column; gap:.6rem; }
+.tel-abajo .btn-main { width:100%; text-align:center; justify-content:center; }
+.tel-abajo-reg { background:transparent !important; color:var(--amarillo) !important; border:1.5px solid var(--amarillo) !important; }
 /* (2026-12-04, pedido del dueño) Caja de regalo animada de REFERIDOS: aparece solo con config/referidos.activo */
 .regalo-ref { display:none; align-items:center; gap:1rem; margin-top:1.4rem; padding:.9rem 1.3rem .9rem 1rem; max-width:520px;
   background:linear-gradient(135deg,rgba(245,216,0,.14),rgba(255,77,0,.12)); border:1.5px solid var(--amarillo); border-radius:16px;
@@ -394,6 +398,7 @@ footer { padding: 2rem 5%; border-top: 1px solid rgba(255,255,255,0.06); display
 @media (min-width: 901px) {
   .hero-visual { align-self:start; flex-direction:column; justify-content:flex-start; gap:1.1rem; margin-top:-2.6rem; }
   .hero-visual .float-1 { top:auto; bottom:52%; right:-40px; }
+  .hero-visual .float-2 { top:355px; bottom:auto; left:-25px; }
 }
 @media (max-width: 900px) { .hero-visual .regalo-ref { top:0; } }
 .regalo-ref:hover { transform:translateY(-3px) scale(1.02); }
@@ -498,14 +503,8 @@ nav{top:34px !important;}
       <div class="eyebrow"><span class="eyebrow-dot"></span>La app argentina de transporte</div>
       <h1>Viajá<br><span class="am">sin</span><br><span class="out">sorpresas</span></h1>
       <p class="hero-desc">Tarifa fija. Sin tarifa dinámica de alta demanda. Conductores profesionales verificados. Pepe Conductores conecta pasajeros y conductores de manera justa y transparente.</p>
-      <div class="hero-ctas" id="descargas-box">
-        <button class="btn-main" id="dl-pasajeros" onclick="descargarApp('pasajeros')">📱 Descargar app Pasajeros</button>
-        <button class="btn-main" id="dl-conductor" onclick="descargarApp('conductor')">🚗 Descargar app Conductor</button>
-        <button class="btn-main" id="dl-filtro" onclick="descargarApp('filtro')">🎯 Descargar Filtro de Viajes</button>
-      </div>
       <!-- (2026-10-29, pedido del dueño) Primero las descargas; registrarse y "Soy conductor" abajo. -->
       <div class="hero-ctas" style="margin-top:1rem;">
-        <button class="btn-main" onclick="openLogin(); clickTabRegistro(document.getElementById('tab-register'))">Quiero registrarme</button>
         <button class="btn-outline" onclick="showPage('conductor',null)">Soy conductor →</button>
         <!-- (2026-11-06, dueño) Acceso directo para verificar los tickets de viaje -->
         <button class="btn-outline" onclick="window.location.href='/verificar.html'">🧾 Verificar ticket</button>
@@ -572,6 +571,15 @@ nav{top:34px !important;}
           <div class="tel-chips"><span>📍 3.2 km</span><span>Solicitud <span data-tarifa="servicio_efectivo">$300</span></span></div>
         </div>
         <button class="confirm-btn tel-btn">Confirmar viaje</button>
+      </div>
+      <!-- (2026-12-04, pedido del dueño) Descargas y registrarme abajo de la tarjeta -->
+      <div class="tel-abajo">
+      <div class="tel-abajo-botones" id="descargas-box">
+        <button class="btn-main" id="dl-pasajeros" onclick="descargarApp('pasajeros')">📱 Descargar app Pasajeros</button>
+        <button class="btn-main" id="dl-conductor" onclick="descargarApp('conductor')">🚗 Descargar app Conductor</button>
+        <button class="btn-main" id="dl-filtro" onclick="descargarApp('filtro')">🎯 Descargar Filtro de Viajes</button>
+      </div>
+        <button class="btn-main tel-abajo-reg" onclick="openLogin(); clickTabRegistro(document.getElementById('tab-register'))">Quiero registrarme</button>
       </div>
       <div class="float float-2"><div class="float-val">✓ Verificado</div><div class="float-lbl">Conductor habilitado</div></div>
     </div>
