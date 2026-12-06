@@ -59,7 +59,15 @@ canvas { max-width:100%; max-height:52vh; width:auto; height:auto; background:#0
   canvas { max-height:calc(100vh - 190px); }
 }
 /* (12/11) video grande a la izquierda; opciones compactas a la derecha y plegables tocando el título */
-.vista-caja { padding:10px; }
+.vista-caja { padding:10px; position:relative; }
+/* (2026-12-06, pedido del dueño) Lupa de la vista previa: solo para mirar de cerca, el video final no cambia */
+.lupa-caja { position:relative; overflow:hidden; width:fit-content; max-width:100%; margin:0 auto; border-radius:10px; }
+.lupa-caja canvas { transform-origin:0 0; }
+.lupa-caja.con-lupa canvas { cursor:grab; }
+.lupa-caja.moviendo canvas { cursor:grabbing; }
+.lupa-botones { position:absolute; top:12px; right:12px; display:flex; gap:4px; z-index:2; }
+.lupa-botones button { background:rgba(0,0,0,.65); color:#fff; border:1px solid #555; border-radius:8px; padding:4px 8px; font-size:13px; cursor:pointer; }
+.lupa-botones #lupa-cero { min-width:42px; }
 .controles { margin-top:6px; }
 .controles button { padding:5px 10px; font-size:0.82rem; }
 .col-edicion .caja { padding:10px 12px; margin-bottom:10px; }
@@ -176,7 +184,14 @@ button.btn-ayuda.abierta::after { content:'▾'; color:var(--amarillo); }
 <main>
 <div class="col-vista">
   <div class="caja vista-caja">
-    <canvas id="lienzo" width="720" height="1280"></canvas>
+    <div id="lupa-caja" class="lupa-caja">
+      <canvas id="lienzo" width="720" height="1280"></canvas>
+    </div>
+    <div class="lupa-botones" title="Lupa: solo para mirar, el video final no cambia">
+      <button type="button" id="lupa-mas" title="Acercar (o ruedita del mouse sobre el video)">🔍+</button>
+      <button type="button" id="lupa-menos" title="Alejar">🔍−</button>
+      <button type="button" id="lupa-cero" title="Volver a ver todo">1x</button>
+    </div>
     <div id="tl" class="tl" title="Tocá o arrastrá para moverte por el video. Ctrl + ruedita = acercar/alejar">
       <div id="tl-in" class="tl-in">
         <div id="tl-regla" class="regla"></div>
@@ -753,6 +768,56 @@ lienzo.addEventListener('mousemove', e => {
   const hay = textos.some(k => dentro(p, k._caja)) || logos.some(l => logoVisible(l, tActual) && dentro(p, cajaLogo(l)));
   lienzo.style.cursor = hay ? 'move' : '';
 });
+
+// ---------- lupa de la vista previa (2026-12-06, pedido del dueño: "ver un punto exacto del video") ----------
+// Ruedita del mouse sobre el video (o 🔍+ / 🔍−) = acercar/alejar donde apunta; arrastrar = moverse (si no agarra un texto o
+// logo). Es solo para MIRAR: el video que se arma no cambia.
+const lupa = { z: 1, tx: 0, ty: 0, mov: null };
+function aplicarLupa() {
+  const w = lienzo.offsetWidth, h = lienzo.offsetHeight;
+  if (lupa.z <= 1.001) { lupa.z = 1; lupa.tx = lupa.ty = 0; }
+  lupa.tx = Math.min(0, Math.max(w * (1 - lupa.z), lupa.tx));
+  lupa.ty = Math.min(0, Math.max(h * (1 - lupa.z), lupa.ty));
+  lienzo.style.transform = lupa.z === 1 ? '' : `translate(${lupa.tx}px, ${lupa.ty}px) scale(${lupa.z})`;
+  $('lupa-cero').textContent = lupa.z === 1 ? '1x' : (Math.round(lupa.z * 10) / 10) + 'x';
+  $('lupa-caja').classList.toggle('con-lupa', lupa.z > 1);
+}
+function zoomLupa(factor, cx, cy) {
+  // punto de la pantalla que queda quieto (por defecto, el centro del video)
+  const r = lienzo.getBoundingClientRect();
+  const mx = (cx ?? r.left + r.width / 2) - (r.left - lupa.tx), my = (cy ?? r.top + r.height / 2) - (r.top - lupa.ty);
+  const z2 = Math.min(8, Math.max(1, lupa.z * factor));
+  lupa.tx = mx - (mx - lupa.tx) * (z2 / lupa.z);
+  lupa.ty = my - (my - lupa.ty) * (z2 / lupa.z);
+  lupa.z = z2;
+  aplicarLupa();
+}
+lienzo.addEventListener('wheel', e => { e.preventDefault(); zoomLupa(e.deltaY < 0 ? 1.25 : 0.8, e.clientX, e.clientY); }, { passive: false });
+$('lupa-mas').onclick = () => zoomLupa(1.5);
+$('lupa-menos').onclick = () => zoomLupa(1 / 1.5);
+$('lupa-cero').onclick = () => { lupa.z = 1; aplicarLupa(); };
+lienzo.addEventListener('mousedown', e => {
+  if (arrastrando || lupa.z === 1 || e.button !== 0) return; // si agarró un texto/logo, se mueve eso
+  lupa.mov = { x: e.clientX, y: e.clientY, tx: lupa.tx, ty: lupa.ty };
+  $('lupa-caja').classList.add('moviendo'); e.preventDefault();
+});
+window.addEventListener('mousemove', e => {
+  if (!lupa.mov) return;
+  lupa.tx = lupa.mov.tx + e.clientX - lupa.mov.x; lupa.ty = lupa.mov.ty + e.clientY - lupa.mov.y; aplicarLupa();
+});
+window.addEventListener('mouseup', () => { if (lupa.mov) { lupa.mov = null; $('lupa-caja').classList.remove('moviendo'); } });
+// en el celular: arrastrar con un dedo mueve la lupa (si no agarró un texto/logo)
+lienzo.addEventListener('touchstart', e => {
+  if (arrastrando || lupa.z === 1 || e.touches.length !== 1) return;
+  const t = e.touches[0]; lupa.mov = { x: t.clientX, y: t.clientY, tx: lupa.tx, ty: lupa.ty };
+}, { passive: true });
+lienzo.addEventListener('touchmove', e => {
+  if (!lupa.mov || arrastrando) return;
+  e.preventDefault(); const t = e.touches[0];
+  lupa.tx = lupa.mov.tx + t.clientX - lupa.mov.x; lupa.ty = lupa.mov.ty + t.clientY - lupa.mov.y; aplicarLupa();
+}, { passive: false });
+lienzo.addEventListener('touchend', () => { lupa.mov = null; });
+window.addEventListener('resize', () => { if (lupa.z > 1) aplicarLupa(); });
 
 // ---------- tipo de letra ----------
 const PESO_LETRA = { 'Montserrat': 800, 'Comic Neue': 700 };
