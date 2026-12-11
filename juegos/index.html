@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Juegos de Pepe · Tateti online</title>
+<meta name="description" content="Tateti para dos, cada uno desde su celular. Creá una partida y mandale el link a un amigo.">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root { --amarillo:#f5d800; --fondo:#0b0b0b; --tarjeta:#1a1a1a; --gris:#9a9a9a; --x:#f5d800; --o:#4fc3f7; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--fondo); color:#fff; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; min-height:100vh;
+         display:flex; flex-direction:column; align-items:center; padding:18px 14px 40px; }
+  h1 { margin:6px 0 2px; font-size:26px; } h1 span { color:var(--amarillo); }
+  .sub { color:var(--gris); margin:0 0 18px; text-align:center; }
+  .caja { background:var(--tarjeta); border:1px solid #2a2a2a; border-radius:16px; padding:18px; width:100%; max-width:380px; }
+  label { display:block; color:var(--gris); font-size:14px; margin:4px 0 6px; }
+  input { width:100%; padding:13px 14px; border-radius:12px; border:1px solid #333; background:#111; color:#fff; font-size:17px; }
+  input.codigo { text-transform:uppercase; letter-spacing:6px; text-align:center; font-weight:700; }
+  button { width:100%; padding:14px; border:0; border-radius:12px; font-size:17px; font-weight:700; cursor:pointer; margin-top:12px; }
+  .si { background:var(--amarillo); color:#000; } .no { background:#2a2a2a; color:#fff; }
+  .o-sep { text-align:center; color:var(--gris); margin:14px 0 2px; }
+  .oculto { display:none !important; }
+  .marcador { display:flex; justify-content:space-between; gap:8px; margin-bottom:12px; }
+  .jug { flex:1; background:#111; border-radius:12px; padding:8px; text-align:center; border:2px solid transparent; }
+  .jug.turno { border-color:var(--amarillo); }
+  .jug .n { font-size:14px; color:var(--gris); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .jug .p { font-size:24px; font-weight:800; }
+  .jug.X .p { color:var(--x); } .jug.O .p { color:var(--o); }
+  .estado { text-align:center; font-size:18px; font-weight:700; min-height:26px; margin:4px 0 12px; }
+  .tablero { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; width:100%; aspect-ratio:1; }
+  .celda { background:#111; border-radius:14px; display:flex; align-items:center; justify-content:center;
+           font-size:min(18vw,78px); font-weight:900; cursor:pointer; user-select:none; transition:background .15s; }
+  .celda.X { color:var(--x); } .celda.O { color:var(--o); }
+  .celda.gana { background:#2b2a10; }
+  .compartir { background:#111; border-radius:12px; padding:12px; text-align:center; margin-bottom:12px; }
+  .compartir .cod { font-size:30px; font-weight:800; letter-spacing:8px; color:var(--amarillo); }
+  .aviso { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#333; padding:10px 16px; border-radius:10px; display:none; }
+  .pie { color:#555; font-size:13px; margin-top:22px; text-align:center; }
+</style>
+</head>
+<body>
+<h1>🎮 Juegos de <span>Pepe</span></h1>
+<p class="sub">Tateti para dos, cada uno desde su celular</p>
+
+<!-- 1) Entrar -->
+<div class="caja" id="vEntrar">
+  <label for="nombre">Tu nombre</label>
+  <input id="nombre" maxlength="20" placeholder="Ej: Caro" autocomplete="off">
+  <button class="si" id="bCrear">✨ Crear partida</button>
+  <div class="o-sep">— o —</div>
+  <label for="cod">Código de la partida de tu amigo</label>
+  <input id="cod" class="codigo" maxlength="4" placeholder="ABCD" autocomplete="off">
+  <button class="no" id="bUnirme">🤝 Unirme</button>
+</div>
+
+<!-- 2) Jugar -->
+<div class="caja oculto" id="vJuego">
+  <div class="compartir" id="cajaCompartir">
+    <div style="color:var(--gris)">Mandale este código o el link a tu amigo</div>
+    <div class="cod" id="codTxt">----</div>
+    <button class="si" id="bCompartir" style="margin-top:8px">📲 Mandar por WhatsApp</button>
+  </div>
+  <div class="marcador">
+    <div class="jug X" id="jX"><div class="n" id="nX">X</div><div class="p">❌ <span id="pX">0</span></div></div>
+    <div class="jug" style="flex:.6"><div class="n">Empates</div><div class="p" id="pE" style="color:#aaa">0</div></div>
+    <div class="jug O" id="jO"><div class="n" id="nO">Esperando…</div><div class="p">⭕ <span id="pO">0</span></div></div>
+  </div>
+  <div class="estado" id="estado">Esperando a tu amigo…</div>
+  <div class="tablero" id="tablero"></div>
+  <button class="si oculto" id="bRevancha">🔄 Revancha</button>
+  <button class="no" id="bSalir">Salir</button>
+</div>
+
+<div class="pie">Hecho con cariño por Pepe 💛</div>
+<div class="aviso" id="aviso"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+// (2026-12-11, pedido del dueño: una conductora internada quería jugar) Tateti online para 2.
+// Firestore juegos/{CÓDIGO de 4 letras}: x/o = {id, nombre}, tablero 9 letras (-XO), turno, ganador (''|X|O|E),
+// puntos {x,o,e}, empieza. Sin cuentas: cada celular se identifica con un id guardado en el navegador.
+const $ = id => document.getElementById(id);
+firebase.initializeApp({
+  apiKey: "AIzaSyBkDvFeRdzrR1NsrMyieSy-x9P_PkF7gUs",
+  authDomain: "pepe-conductores.firebaseapp.com",
+  projectId: "pepe-conductores",
+  storageBucket: "pepe-conductores.firebasestorage.app",
+  messagingSenderId: "443201366396",
+  appId: "1:443201366396:web:bca7754157145474fb9cf9"
+});
+if (/pepeconductores\.com$/.test(location.hostname)) {
+  firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider('6LfHkfEtAAAAAGmQsxm3pGZTKFvBmE4UdMEVLtz1'), true);
+}
+const db = firebase.firestore();
+const ahora = () => firebase.firestore.FieldValue.serverTimestamp();
+
+let miId = localStorage.getItem('pepeJuegoId');
+if (!miId) { miId = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('pepeJuegoId', miId); }
+$('nombre').value = localStorage.getItem('pepeJuegoNombre') || '';
+
+let codigo = null, partida = null, miLetra = null, desuscribir = null;
+const LINEAS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+function aviso(t) { const a = $('aviso'); a.textContent = t; a.style.display = 'block'; clearTimeout(a._t); a._t = setTimeout(() => a.style.display = 'none', 2600); }
+function miNombre() {
+  const n = $('nombre').value.trim().slice(0, 20);
+  if (!n) { aviso('Escribí tu nombre'); $('nombre').focus(); return null; }
+  localStorage.setItem('pepeJuegoNombre', n); return n;
+}
+function codigoNuevo() { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c = ''; for (let i = 0; i < 4; i++) c += L[Math.floor(Math.random() * L.length)]; return c; }
+function linkPartida() { return `${location.origin}/juegos/?p=${codigo}`; }
+
+async function crear() {
+  const n = miNombre(); if (!n) return;
+  for (let intento = 0; intento < 5; intento++) {
+    const c = codigoNuevo();
+    try {
+      await db.runTransaction(async tx => {
+        const ref = db.collection('juegos').doc(c);
+        if ((await tx.get(ref)).exists) throw new Error('ocupado');
+        tx.set(ref, { x: { id: miId, nombre: n }, o: { id: '', nombre: '' }, tablero: '---------', turno: 'X', ganador: '',
+                      puntos: { x: 0, o: 0, e: 0 }, empieza: 'X', creado: ahora(), actualizado: ahora() });
+      });
+      return entrar(c);
+    } catch (e) { if (e.message !== 'ocupado') { aviso('No se pudo crear. Revisá tu conexión.'); console.error(e); return; } }
+  }
+}
+
+async function unirme(c) {
+  const n = miNombre(); if (!n) return;
+  c = (c || '').toUpperCase().trim();
+  if (!/^[A-Z]{4}$/.test(c)) { aviso('El código tiene 4 letras'); return; }
+  try {
+    await db.runTransaction(async tx => {
+      const ref = db.collection('juegos').doc(c), s = await tx.get(ref);
+      if (!s.exists) throw new Error('No existe esa partida');
+      const d = s.data();
+      if (d.x.id === miId || d.o.id === miId) return;               // ya estaba adentro (volvió a abrir el link)
+      if (d.o.id) throw new Error('Esa partida ya tiene dos jugadores');
+      tx.update(ref, { o: { id: miId, nombre: n }, actualizado: ahora() });
+    });
+    entrar(c);
+  } catch (e) { aviso(e.message || 'No se pudo entrar'); }
+}
+
+function entrar(c) {
+  codigo = c;
+  history.replaceState(null, '', `?p=${c}`);
+  $('vEntrar').classList.add('oculto'); $('vJuego').classList.remove('oculto');
+  $('codTxt').textContent = c;
+  if (desuscribir) desuscribir();
+  desuscribir = db.collection('juegos').doc(c).onSnapshot(s => {
+    if (!s.exists) { aviso('La partida ya no existe'); return salir(); }
+    partida = s.data();
+    miLetra = partida.x.id === miId ? 'X' : partida.o.id === miId ? 'O' : null;
+    pintar();
+  }, () => aviso('Se cortó la conexión…'));
+}
+
+function ganadorDe(t) {
+  for (const l of LINEAS) if (t[l[0]] !== '-' && t[l[0]] === t[l[1]] && t[l[1]] === t[l[2]]) return { letra: t[l[0]], linea: l };
+  return t.includes('-') ? null : { letra: 'E', linea: [] };
+}
+
+function pintar() {
+  const p = partida, t = p.tablero, g = ganadorDe(t);
+  $('nX').textContent = p.x.nombre + (miLetra === 'X' ? ' (vos)' : '');
+  $('nO').textContent = p.o.id ? p.o.nombre + (miLetra === 'O' ? ' (vos)' : '') : 'Esperando…';
+  $('pX').textContent = p.puntos.x; $('pO').textContent = p.puntos.o; $('pE').textContent = p.puntos.e;
+  $('cajaCompartir').classList.toggle('oculto', !!p.o.id);
+  $('jX').classList.toggle('turno', !p.ganador && p.turno === 'X' && !!p.o.id);
+  $('jO').classList.toggle('turno', !p.ganador && p.turno === 'O' && !!p.o.id);
+  const tab = $('tablero'); tab.innerHTML = '';
+  for (let i = 0; i < 9; i++) {
+    const d = document.createElement('div');
+    d.className = 'celda' + (t[i] !== '-' ? ' ' + t[i] : '') + (g && g.linea.includes(i) ? ' gana' : '');
+    d.textContent = t[i] === 'X' ? '✕' : t[i] === 'O' ? '◯' : '';
+    d.onclick = () => jugar(i);
+    tab.appendChild(d);
+  }
+  let e;
+  if (!miLetra) e = '👀 Mirando la partida';
+  else if (!p.o.id) e = 'Esperando a tu amigo…';
+  else if (p.ganador === 'E') e = '🤝 ¡Empate!';
+  else if (p.ganador) e = p.ganador === miLetra ? '🎉 ¡Ganaste!' : `😅 Ganó ${p.ganador === 'X' ? p.x.nombre : p.o.nombre}`;
+  else e = p.turno === miLetra ? '👉 Te toca' : `Le toca a ${p.turno === 'X' ? p.x.nombre : p.o.nombre}…`;
+  $('estado').textContent = e;
+  $('bRevancha').classList.toggle('oculto', !(p.ganador && miLetra));
+}
+
+async function jugar(i) {
+  const p = partida;
+  if (!p || !miLetra || !p.o.id || p.ganador || p.turno !== miLetra || p.tablero[i] !== '-') return;
+  const ref = db.collection('juegos').doc(codigo);
+  try {
+    await db.runTransaction(async tx => {
+      const d = (await tx.get(ref)).data();
+      if (d.ganador || d.turno !== miLetra || d.tablero[i] !== '-') return;
+      const t = d.tablero.slice(0, i) + miLetra + d.tablero.slice(i + 1);
+      const g = ganadorDe(t), cambios = { tablero: t, turno: miLetra === 'X' ? 'O' : 'X', actualizado: ahora() };
+      if (g) {
+        cambios.ganador = g.letra;
+        cambios.puntos = { ...d.puntos, [g.letra === 'E' ? 'e' : g.letra.toLowerCase()]: (d.puntos[g.letra === 'E' ? 'e' : g.letra.toLowerCase()] || 0) + 1 };
+      }
+      tx.update(ref, cambios);
+    });
+  } catch (e) { aviso('No se pudo jugar, probá de nuevo'); }
+}
+
+async function revancha() {
+  const ref = db.collection('juegos').doc(codigo);
+  try {
+    await db.runTransaction(async tx => {
+      const d = (await tx.get(ref)).data();
+      if (!d.ganador) return;                                       // el otro ya la pidió
+      const empieza = d.empieza === 'X' ? 'O' : 'X';                // se turnan para empezar
+      tx.update(ref, { tablero: '---------', ganador: '', turno: empieza, empieza, actualizado: ahora() });
+    });
+  } catch (e) { aviso('No se pudo empezar otra'); }
+}
+
+function salir() {
+  if (desuscribir) desuscribir(); desuscribir = null; codigo = null; partida = null;
+  history.replaceState(null, '', location.pathname);
+  $('vJuego').classList.add('oculto'); $('vEntrar').classList.remove('oculto');
+}
+
+$('bCrear').onclick = crear;
+$('bUnirme').onclick = () => unirme($('cod').value);
+$('cod').oninput = e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '');
+$('bRevancha').onclick = revancha;
+$('bSalir').onclick = salir;
+$('bCompartir').onclick = () => {
+  const txt = `¡Juguemos al tateti! 🎮 Entrá acá: ${linkPartida()} (código ${codigo})`;
+  if (navigator.share) navigator.share({ text: txt }).catch(() => {});
+  else window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+};
+
+// Link con ?p=CÓDIGO: si ya tiene nombre entra directo; si no, completa el código y pide el nombre.
+const pLink = new URLSearchParams(location.search).get('p');
+if (pLink) {
+  $('cod').value = pLink.toUpperCase();
+  if ($('nombre').value.trim()) unirme(pLink); else { aviso('Escribí tu nombre y tocá Unirme'); $('nombre').focus(); }
+}
+</script>
+</body>
+</html>
