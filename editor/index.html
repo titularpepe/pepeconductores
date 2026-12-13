@@ -324,6 +324,11 @@ button.btn-ayuda.abierta::after { content:'▾'; color:var(--amarillo); }
       </label>
     </div>
     <div class="nota ayuda">Marcá los logos que querés y <b>arrastralos con el dedo o el mouse</b> sobre la vista previa para ubicarlos.</div>
+    <!-- (2026-12-13, pedido del dueño) tapar caras, patentes o lo que no se quiera mostrar -->
+    <div class="fila" style="margin-top:10px;"><b style="font-size:0.9rem;">🙈 Tapar algo (caras, patentes…)</b>
+      <button type="button" id="tapa-nueva" style="margin-left:auto;">➕ Agregar tapa</button></div>
+    <div id="lista-tapas"></div>
+    <div class="nota ayuda">Aparece un recuadro amarillo en la vista previa: <b>arrastralo con el dedo o el mouse</b> encima de lo que querés tapar y achicalo o agrandalo con Ancho y Alto. Elegí si va todo el video o solo un rato. El recuadro amarillo no sale en el video final.</div>
     <div class="fila">
       <label>Formato</label>
       <select id="formato">
@@ -371,6 +376,9 @@ const logos = [
   nuevoLogo('Pepe Conductores', 'logos/conductores.png', false, 0.14, 0.08),
   nuevoLogo('Pepe Pasajeros', 'logos/pasajeros.png', false, 0.5, 0.08),
 ];
+// (2026-12-13, pedido del dueño) tapas: x, y = centro y w, h = ancho/alto (fracción del video); ini/fin null = todo el video
+const tapas = [];
+const tapaVisible = (k, t) => k.ini == null || (t >= k.ini && t < k.fin);
 let audioCtx = null, mezcla = null, salidaGrabacion = null;
 let corriendo = null; // { parar: fn }
 var editorListo = false; // true cuando ya está todo cargado (antes no se puede pintar la línea de tiempo)
@@ -654,6 +662,60 @@ function cajaLogo(l) {
   const w = r >= 1 ? lado : lado * r, h = r >= 1 ? lado / r : lado;
   return { x: l.x * W - w / 2, y: l.y * H - h / 2, w, h };
 }
+// ---------- tapas (13/12) ----------
+function cajaTapa(k) { const W = lienzo.width, H = lienzo.height; return { x: (k.x - k.w / 2) * W, y: (k.y - k.h / 2) * H, w: k.w * W, h: k.h * H }; }
+function pintarTapas() {
+  const el = $('lista-tapas'); el.innerHTML = '';
+  tapas.forEach((k, i) => {
+    const d = document.createElement('div'); d.style.cssText = 'border-bottom:1px solid #222;padding:4px 0;';
+    const todo = k.ini == null;
+    const op = (v, t) => `<option value="${v}" ${k.modo === v ? 'selected' : ''}>${t}</option>`;
+    d.innerHTML = `<div class="fila"><b style="min-width:70px;">Tapa ${i + 1}</b>
+      <select data-k="modo">${op('borroso', 'Borroso')}${op('cuadritos', 'Cuadritos')}${op('negro', 'Negro')}</select>
+      <button data-a="saca" title="Sacar esta tapa" style="color:var(--rojo);margin-left:auto;">✕</button></div>
+      <div class="fila" style="padding-left:22px;"><label>Ancho</label><input type="range" data-k="w" min="3" max="100" value="${Math.round(k.w * 100)}" style="flex:1;min-width:70px;">
+        <label>Alto</label><input type="range" data-k="h" min="3" max="100" value="${Math.round(k.h * 100)}" style="flex:1;min-width:70px;"></div>
+      <div class="fila" style="padding-left:22px;"><label><input type="checkbox" data-k="todo" ${todo ? 'checked' : ''}> Todo el video</label>
+      ${todo ? '' : `<label>de</label><input type="number" data-k="ini" min="0" step="0.001" value="${k.ini.toFixed(3)}">
+        <label>a</label><input type="number" data-k="fin" min="0" step="0.001" value="${k.fin.toFixed(3)}"><label>seg</label>
+        <button data-a="aca-ini" title="Que empiece donde está la línea amarilla">⇤ Acá</button>
+        <button data-a="aca-fin" title="Que termine donde está la línea amarilla">Acá ⇥</button>`}</div>`;
+    const q = sel => d.querySelector(sel);
+    const total = () => duracionTotal() || 1;
+    const poner = (a, b) => { k.ini = Math.min(Math.max(0, a), Math.max(0, total() - 0.2)); k.fin = Math.min(total(), Math.max(k.ini + 0.2, b)); pintarTapas(); redibujar(); };
+    q('[data-k=modo]').onchange = e => { k.modo = e.target.value; redibujar(); };
+    q('[data-k=w]').oninput = e => { k.w = e.target.value / 100; redibujar(); };
+    q('[data-k=h]').oninput = e => { k.h = e.target.value / 100; redibujar(); };
+    q('[data-k=todo]').onchange = e => { if (e.target.checked) { k.ini = k.fin = null; pintarTapas(); redibujar(); } else poner(tActual, tActual + 3); };
+    if (q('[data-k=ini]')) q('[data-k=ini]').onchange = e => { const largo = k.fin - k.ini, v = parseFloat(e.target.value) || 0; poner(v, v + largo); };
+    if (q('[data-k=fin]')) q('[data-k=fin]').onchange = e => poner(k.ini, parseFloat(e.target.value) || 0);
+    if (q('[data-a=aca-ini]')) q('[data-a=aca-ini]').onclick = () => { const largo = k.fin - k.ini; poner(tActual, tActual + largo); };
+    if (q('[data-a=aca-fin]')) q('[data-a=aca-fin]').onclick = () => { if (tActual <= k.ini + 0.1) { estado('La línea amarilla tiene que estar después de donde empieza la tapa.'); return; } poner(k.ini, tActual); };
+    q('[data-a=saca]').onclick = () => { tapas.splice(i, 1); pintarTapas(); redibujar(); };
+    el.appendChild(d);
+  });
+}
+$('tapa-nueva').onclick = () => { tapas.push({ x: 0.5, y: 0.5, w: 0.3, h: 0.12, modo: 'borroso', ini: null, fin: null }); pintarTapas(); redibujar(); };
+const tapaAux = document.createElement('canvas');
+function dibujarTapas() {
+  const W = lienzo.width, H = lienzo.height, grabando = !!(corriendo && corriendo.grabando);
+  for (const k of tapas) {
+    if (!tapaVisible(k, tActual)) continue;
+    const c = cajaTapa(k), x = Math.max(0, Math.round(c.x)), y = Math.max(0, Math.round(c.y));
+    const w = Math.min(W - x, Math.round(c.x + c.w) - x), h = Math.min(H - y, Math.round(c.y + c.h) - y);
+    if (w < 2 || h < 2) continue;
+    if (k.modo === 'negro') { ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h); }
+    else {
+      // achicar el pedazo y volver a agrandarlo: suave = borroso, sin suavizar = cuadritos (anda en todos los navegadores)
+      const div = k.modo === 'cuadritos' ? Math.max(6, Math.min(w, h) / 8) : Math.max(10, Math.min(w, h) / 5);
+      tapaAux.width = Math.max(1, Math.round(w / div)); tapaAux.height = Math.max(1, Math.round(h / div));
+      const a = tapaAux.getContext('2d'); a.imageSmoothingEnabled = true; a.drawImage(lienzo, x, y, w, h, 0, 0, tapaAux.width, tapaAux.height);
+      ctx.save(); ctx.imageSmoothingEnabled = k.modo !== 'cuadritos'; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(tapaAux, 0, 0, tapaAux.width, tapaAux.height, x, y, w, h); ctx.restore();
+    }
+    if (!grabando) { ctx.save(); ctx.strokeStyle = '#f5d800'; ctx.lineWidth = Math.max(2, W / 300); ctx.setLineDash([10, 8]); ctx.strokeRect(x, y, w, h); ctx.restore(); }
+  }
+}
 // arrastrar logos y texto sobre la vista previa
 // ---------- varios textos (16/11, pedido del dueño) ----------
 // Cada texto tiene lo suyo: lo escrito, lugar, tamaño, color, letra, fondo, x/y (centro, fracción; null = usar "Lugar"),
@@ -741,6 +803,7 @@ function queHayAhi(p) {
     if (k !== textoAct) cargarTexto(k);
     return k;
   }
+  for (let i = tapas.length - 1; i >= 0; i--) { const k = tapas[i]; if (tapaVisible(k, tActual) && dentro(p, cajaTapa(k))) return k; }
   return null;
 }
 function empezarArrastre(cx, cy) {
@@ -765,7 +828,7 @@ lienzo.addEventListener('touchend', () => { arrastrando = null; });
 lienzo.addEventListener('mousemove', e => {
   if (arrastrando) return;
   const p = aLienzo(e.clientX, e.clientY);
-  const hay = textos.some(k => dentro(p, k._caja)) || logos.some(l => logoVisible(l, tActual) && dentro(p, cajaLogo(l)));
+  const hay = textos.some(k => dentro(p, k._caja)) || logos.some(l => logoVisible(l, tActual) && dentro(p, cajaLogo(l))) || tapas.some(k => tapaVisible(k, tActual) && dentro(p, cajaTapa(k)));
   lienzo.style.cursor = hay ? 'move' : '';
 });
 
@@ -1411,6 +1474,7 @@ async function procesarMostrar() {
 
 function dibujarExtras() {
   const W = lienzo.width, H = lienzo.height;
+  dibujarTapas(); // (13/12) debajo de textos y logos
   for (const k of textos) {
     k._caja = null;
     const texto = k.txt.trim();
