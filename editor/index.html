@@ -2482,14 +2482,53 @@ document.addEventListener('keydown', e => {
   }
 });
 let ultimoArchivo = null;
+// (22/12, pedido del dueño) Al tocar "Armar video" pregunta PRIMERO dónde guardarlo (así la ventana de Chrome
+// siempre se abre: necesita el toque recién hecho) y después si quiere escuchar el sonido mientras se arma.
+// En silencio solo se corta lo que va a los parlantes: el video sale igual con todo su sonido.
+function preguntarSonido() {
+  return new Promise(ok => {
+    const fondo = document.createElement('div');
+    fondo.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+    fondo.innerHTML = '<div style="background:#1e2430;color:#fff;border-radius:14px;padding:20px;max-width:340px;width:100%;text-align:center;font-family:inherit">'
+      + '<div style="font-size:1.05rem;font-weight:bold;margin-bottom:6px">¿Querés escuchar el sonido mientras se arma?</div>'
+      + '<div style="font-size:.85rem;opacity:.75;margin-bottom:14px">El video sale con sonido igual, elijas lo que elijas.</div>'
+      + '<button data-r="si" class="prim" style="width:100%;margin-bottom:8px">🔊 Sí, escuchar</button>'
+      + '<button data-r="no" class="prim" style="width:100%;margin-bottom:8px">🔇 No, armar en silencio</button>'
+      + '<button data-r="x" style="width:100%">Cancelar</button></div>';
+    fondo.onclick = e => { const r = e.target.dataset && e.target.dataset.r; if (!r) return; fondo.remove(); ok(r === 'x' ? null : r === 'si'); };
+    document.body.appendChild(fondo);
+  });
+}
+function extDeGrabacion() {
+  const tipos = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+  const t = tipos.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || 'video/webm';
+  return t.includes('mp4') ? 'mp4' : 'webm';
+}
 $('btn-exportar').onclick = async () => {
   if (corriendo) { if (corriendo.grabando) return; const f = corriendo.fin; corriendo.parar(); await f; }
+  const ext0 = extDeGrabacion();
+  const nombre0 = `pepe-video-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.${ext0}`;
+  let destino = null;
+  if (window.showSaveFilePicker) {
+    try {
+      destino = await window.showSaveFilePicker({ suggestedName: nombre0,
+        types: [{ description: 'Video', accept: { [ext0 === 'mp4' ? 'video/mp4' : 'video/webm']: ['.' + ext0] } }] });
+    } catch (e) {
+      if (e && e.name === 'AbortError') { estado('No se armó: no elegiste dónde guardarlo.'); return; }
+    }
+  }
+  const escuchar = await preguntarSonido();
+  if (escuchar === null) { estado('No se armó el video.'); return; }
   $('resultado').style.display = 'none';
-  estado(`Armando el video… tarda lo mismo que dura (${fmt(duracionTotal())}). No cambies de pestaña ni bloquees el teléfono.`);
-  const blob = await reproducir({ grabar: true });
+  estado(`Armando el video${escuchar ? '' : ' en silencio 🔇'}… tarda lo mismo que dura (${fmt(duracionTotal())}). No cambies de pestaña ni bloquees el teléfono.`);
+  asegurarAudio();
+  if (!escuchar) { try { mezcla.disconnect(audioCtx.destination); } catch (e) {} }
+  let blob;
+  try { blob = await reproducir({ grabar: true }); }
+  finally { if (!escuchar) { try { mezcla.connect(audioCtx.destination); } catch (e) {} } }
   if (!blob) return;
   const ext = blob.type.includes('mp4') ? 'mp4' : 'webm';
-  const nombre = `pepe-video-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.${ext}`;
+  const nombre = destino && destino.name ? destino.name : `pepe-video-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.${ext}`;
   ultimoArchivo = new File([blob], nombre, { type: blob.type });
   const url = URL.createObjectURL(blob);
   $('video-final').src = url;
@@ -2499,13 +2538,17 @@ $('btn-exportar').onclick = async () => {
   $('resultado').style.display = '';
   estado('¡Listo!');
   $('progreso').style.width = '100%';
-  guardarSolo(blob, nombre, ext, url);
+  guardarSolo(blob, nombre, ext, url, destino);
 };
 // (20/11, pedido del dueño: "que me pregunte dónde guardar, no tener que buscar abajo y tocar Guardar") Apenas termina
 // de armarse, se abre la ventana de "Guardar como" (Chrome de la compu). Si el navegador no la deja abrir sola (pasó
 // mucho rato desde el toque), se baja directo a Descargas. El video también queda abajo, como siempre.
-async function guardarSolo(blob, nombre, ext, url) {
+async function guardarSolo(blob, nombre, ext, url, destino) {
   try { $('resultado').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  if (destino) {
+    try { const w = await destino.createWritable(); await w.write(blob); await w.close(); estado('✅ Video guardado (' + nombre + ').'); return; }
+    catch (e) { console.warn('guardar', e); }
+  }
   if (window.showSaveFilePicker) {
     try {
       const h = await window.showSaveFilePicker({ suggestedName: nombre,
