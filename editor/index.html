@@ -229,7 +229,7 @@ button.btn-ayuda.abierta::after { content:'▾'; color:var(--amarillo); }
 </div>
 
 <div class="col-edicion">
-  <div class="armar-fila"><button id="btn-exportar" class="prim">⬇ Armar video</button></div>
+  <div class="armar-fila"><span id="btns-proyecto" style="display:inline-flex;gap:6px;align-items:center;margin-right:6px"><span id="proy-nombre" class="nota" style="margin:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button id="btn-guardar-proy" type="button" title="Guardar el proyecto para seguir después">💾 Guardar proyecto</button><button id="btn-mis-proy" type="button" title="Abrir o borrar proyectos guardados">📂 Mis proyectos</button></span><button id="btn-exportar" class="prim">⬇ Armar video</button></div>
   <div class="caja">
     <h2>1. Fotos y videos</h2>
     <div class="fila">
@@ -463,6 +463,7 @@ async function agregarArchivos(archivos, comoAudio) {
     const tipo = comoAudio ? 'audio' : tipoArchivo(f);
     if (!tipo) { estado(`No reconozco el archivo ${f.name}.`); continue; }
     const url = URL.createObjectURL(f);
+    medios.set(url, f); // (22/12) para poder guardar el proyecto
     let base;
     if (tipo === 'foto') {
       const img = new Image();
@@ -652,7 +653,7 @@ function pintarLogos() {
   if (editorListo) pintarTimeline(); // cada logo marcado tiene su línea en la línea de tiempo
 }
 $('in-logo').addEventListener('change', e => {
-  for (const f of e.target.files) if (f.type.startsWith('image/')) logos.push(nuevoLogo(f.name, URL.createObjectURL(f), true, 0.5, 0.5, true));
+  for (const f of e.target.files) if (f.type.startsWith('image/')) { const u = URL.createObjectURL(f); medios.set(u, f); logos.push(nuevoLogo(f.name, u, true, 0.5, 0.5, true)); }
   e.target.value = '';
   pintarLogos(); redibujar();
 });
@@ -2183,7 +2184,7 @@ $('btn-oir-sonido').onclick = async () => {
 // 🔊 Sonido acá: un audio más, en una línea nueva, desde la línea amarilla
 $('btn-sonido').onclick = async () => {
   const k = $('sel-sonido').value, buf = await fabricarSonido(k);
-  const c = nuevoClip({ tipo: 'audio', nombre: SONIDOS[k].n, url: '', buf, desde: 0, hasta: buf.duration, largo: buf.duration });
+  const c = nuevoClip({ tipo: 'audio', nombre: SONIDOS[k].n, url: '', sonidoK: k, buf, desde: 0, hasta: buf.duration, largo: buf.duration });
   if (clips.length) { c.linea = Math.max(...clips.map(x => x.linea)) + 1; c.ini = Math.max(0, Math.min(tActual, duracionTotal())); }
   clips.push(c); clipSel = c.id;
   pintarLista(); mostrarEn(tActual);
@@ -2636,6 +2637,7 @@ armarAyudas(document);
   const bPleg = document.createElement('button'); bPleg.id = 'btn-plegar'; bPleg.type = 'button';
   bPleg.onclick = () => plegar(!cinta.classList.contains('plegada'));
   tabs.appendChild(bPleg);
+  tabs.appendChild($('btns-proyecto'));
   tabs.appendChild($('btn-exportar')); // "Armar video" siempre a mano, arriba a la derecha
   // cada explicación (triangulito) estaba en el título de su sección, que acá no se ve: va en la solapa
   cajas.forEach((c, i) => { const ay = c.querySelector(':scope > h2 > .btn-ayuda'); if (ay) botones[i].appendChild(ay); });
@@ -2660,6 +2662,177 @@ armarAyudas(document);
   try { plegada = localStorage.getItem('pepeEditorPlegada') === '1'; } catch (e) {}
   mostrar(); plegar(plegada);
 })();
+// ---------- 💾 proyectos (22/12, pedido del dueño) ----------
+// Se guardan ADENTRO del navegador (IndexedDB): el proyecto (cortes, textos, logos, tapas, efectos, ajustes) y una
+// copia de cada video/foto/audio que usa. No se sube a ningún lado. Se guarda solo cada pocos segundos si cambió algo.
+const medios = new Map();      // url (blob:) -> el archivo original
+const idDeMedio = new WeakMap(); // archivo -> id guardado
+const mediosGuardados = new Set();
+let proyActual = null, ultimaClave = null, cargandoProy = false, guardandoProy = false;
+let bdProy = null;
+function bdP() {
+  return bdProy || (bdProy = new Promise((ok, mal) => {
+    const r = indexedDB.open('pepeEditor', 1);
+    r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('proyectos', { keyPath: 'id' }); d.createObjectStore('medios'); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error);
+  }));
+}
+async function idb(store, modo, fn) {
+  const d = await bdP();
+  return new Promise((ok, mal) => {
+    const t = d.transaction(store, modo), q = fn(t.objectStore(store)); let res;
+    if (q) q.onsuccess = () => { res = q.result; };
+    t.oncomplete = () => ok(res); t.onerror = t.onabort = () => mal(t.error);
+  });
+}
+const limpioJSON = o => JSON.parse(JSON.stringify(o, (k, v) => (k && k[0] === '_') || (v && typeof v === 'object' && (v instanceof Node || v instanceof AudioBuffer)) ? undefined : v));
+function armarDatos() {
+  const usados = new Map();
+  const ref = url => {
+    const b = medios.get(url); if (!b) return null;
+    let id = idDeMedio.get(b);
+    if (!id) { id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); idDeMedio.set(b, id); }
+    usados.set(id, b); return id;
+  };
+  const datos = limpioJSON({
+    v: 1,
+    clips: clips.map(({ el, buf, url, ...c }) => ({ ...c, medio: ref(url) })),
+    capas: capas.map(({ img, ...k }) => k),
+    logos: logos.map(l => ({ nombre: l.nombre, propio: !!l.propio, src: l.propio ? null : l.img.getAttribute('src'), medio: l.propio ? ref(l.img.src) : null,
+      activo: l.activo, x: l.x, y: l.y, tam: l.tam, ini: l.ini, fin: l.fin, entra: l.entra, sale: l.sale })),
+    textos, act: textos.indexOf(textoAct), tapas, marcas: marcas.map(m => m.t),
+    ajustes: { formato: $('formato').value, ajuste: $('ajuste').value, origVol: $('orig-vol').value,
+      tema: $('mus-tema').value, artista: $('mus-artista').value, cartel: $('mus-cartel').checked },
+  });
+  return { datos, usados };
+}
+function miniatura() {
+  try { const c = document.createElement('canvas'), w = 90; c.width = w; c.height = Math.round(w * lienzo.height / lienzo.width);
+    c.getContext('2d').drawImage(lienzo, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.6); } catch (e) { return ''; }
+}
+const fechaCorta = ms => new Date(ms).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+async function guardarProyecto(nombre, avisar) {
+  if (guardandoProy) return; guardandoProy = true;
+  try {
+    const { datos, usados } = armarDatos();
+    for (const [id, b] of usados) if (!mediosGuardados.has(id)) { if (avisar !== false) estado('💾 Guardando el proyecto…'); await idb('medios', 'readwrite', s => s.put(b, id)); mediosGuardados.add(id); }
+    if (!proyActual) { proyActual = { id: 'p' + Date.now().toString(36), nombre: nombre || 'Sin nombre · ' + fechaCorta(Date.now()) }; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} }
+    if (nombre) proyActual.nombre = nombre;
+    await idb('proyectos', 'readwrite', s => s.put({ id: proyActual.id, nombre: proyActual.nombre, fecha: Date.now(), datos, medios: [...usados.keys()], mini: miniatura() }));
+    ultimaClave = JSON.stringify(datos);
+    $('proy-nombre').textContent = '💾 ' + proyActual.nombre;
+    if (avisar) estado(`✅ Proyecto "${proyActual.nombre}" guardado.`);
+  } catch (e) {
+    console.warn('guardar proyecto', e);
+    estado('⚠️ No se pudo guardar el proyecto' + (e && e.name === 'QuotaExceededError' ? ': no queda lugar en el navegador. Borrá proyectos viejos en 📂 Mis proyectos.' : '.'));
+  } finally { guardandoProy = false; }
+}
+// guardado solo: cada 5 s, si cambió algo y hay al menos un archivo
+setInterval(() => {
+  if (corriendo || cargandoProy || guardandoProy || !clips.length) return;
+  if (JSON.stringify(armarDatos().datos) !== ultimaClave) guardarProyecto(null, false);
+}, 5000);
+async function abrirProyecto(id) {
+  const p = await idb('proyectos', 'readonly', s => s.get(id));
+  if (!p) { estado('No encontré ese proyecto.'); return; }
+  if (corriendo) { const f = corriendo.fin; corriendo.parar(); await f; }
+  cargandoProy = true; estado(`📂 Abriendo "${p.nombre}"…`);
+  try {
+    const d = p.datos, hechos = new Map();
+    const cargar = async (mid, tipo) => {
+      const k = mid + '|' + tipo; if (hechos.has(k)) return hechos.get(k);
+      const b = await idb('medios', 'readonly', s => s.get(mid)); if (!b) return null;
+      const url = URL.createObjectURL(b); medios.set(url, b); idDeMedio.set(b, mid); mediosGuardados.add(mid);
+      const r = { url };
+      if (tipo === 'foto') { const img = new Image(); await new Promise(ok => { img.onload = ok; img.onerror = ok; img.src = url; }); r.el = img; }
+      else if (tipo === 'video') { const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.src = url; v.crossOrigin = 'anonymous';
+        await new Promise(ok => { v.onloadedmetadata = ok; v.onerror = ok; }); r.el = v; }
+      else { asegurarAudio(); r.buf = await audioCtx.decodeAudioData(await b.arrayBuffer()); }
+      hechos.set(k, r); return r;
+    };
+    const nuevos = []; let faltan = 0;
+    for (const c of d.clips) {
+      const { medio, ...resto } = c;
+      if (resto.sonidoK && SONIDOS[resto.sonidoK]) { nuevos.push({ ...resto, url: '', buf: await fabricarSonido(resto.sonidoK) }); continue; }
+      const r = medio ? await cargar(medio, c.tipo).catch(() => null) : null;
+      if (!r) { faltan++; continue; }
+      nuevos.push({ ...resto, url: r.url, el: r.el, buf: r.buf });
+    }
+    clips.length = 0; nuevos.forEach(c => clips.push(c));
+    idSeq = Math.max(idSeq, ...clips.map(c => c.id || 0));
+    capas.length = 0; (d.capas || []).forEach(k => capas.push(k));
+    logos.length = 0;
+    for (const o of d.logos || []) {
+      let src = o.src;
+      if (o.propio) { const r = o.medio ? await cargar(o.medio, 'foto').catch(() => null) : null; if (!r) continue; src = r.url; }
+      const l = nuevoLogo(o.nombre, src, o.activo, o.x, o.y, o.propio);
+      Object.assign(l, { tam: o.tam, ini: o.ini, fin: o.fin, entra: o.entra, sale: o.sale }); logos.push(l);
+    }
+    tapas.length = 0; (d.tapas || []).forEach(k => tapas.push(k));
+    textos.length = 0; (d.textos && d.textos.length ? d.textos : [{}]).forEach(k => textos.push(nuevoTexto(k)));
+    marcas = (d.marcas || []).map(t => ({ t })); marcaSel = null;
+    const a = d.ajustes || {};
+    if (a.formato) $('formato').value = a.formato; if (a.ajuste) $('ajuste').value = a.ajuste;
+    if (a.origVol != null) $('orig-vol').value = a.origVol;
+    $('mus-tema').value = a.tema || ''; $('mus-artista').value = a.artista || ''; $('mus-cartel').checked = a.cartel !== false;
+    aplicarFormato(); aplicarVolumenes();
+    capaSel = null; clipSel = null;
+    cargarTexto(textos[d.act] || textos[0]);
+    pintarLista(); pintarLogos(); pintarTapas(); pintarTimeline();
+    mostrarEn(0);
+    historia.length = 0; paraRehacer.length = 0; guardarHistoria();
+    proyActual = { id: p.id, nombre: p.nombre };
+    ultimaClave = JSON.stringify(armarDatos().datos);
+    $('proy-nombre').textContent = '💾 ' + p.nombre;
+    estado(`📂 Abierto "${p.nombre}".` + (faltan ? ` ⚠️ ${faltan} archivo(s) no se encontraron.` : ''));
+  } catch (e) { console.warn('abrir proyecto', e); estado('⚠️ No se pudo abrir el proyecto.'); }
+  finally { cargandoProy = false; }
+}
+async function borrarProyecto(id) {
+  await idb('proyectos', 'readwrite', s => s.delete(id));
+  if (proyActual && proyActual.id === id) { proyActual = null; ultimaClave = null; $('proy-nombre').textContent = ''; }
+  // borrar los archivos que ya no usa ningún proyecto (ni el abierto ahora)
+  const todos = await idb('proyectos', 'readonly', s => s.getAll()) || [];
+  const usados = new Set(todos.flatMap(p => p.medios || []));
+  if (proyActual) armarDatos().usados.forEach((b, mid) => usados.add(mid));
+  const claves = await idb('medios', 'readonly', s => s.getAllKeys()) || [];
+  for (const k of claves) if (!usados.has(k)) { await idb('medios', 'readwrite', s => s.delete(k)); mediosGuardados.delete(k); }
+}
+async function verProyectos() {
+  const todos = ((await idb('proyectos', 'readonly', s => s.getAll())) || []).sort((a, b) => b.fecha - a.fecha);
+  const fondo = document.createElement('div');
+  fondo.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+  const fila = p => `<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #333">
+      ${p.mini ? `<img src="${p.mini}" style="width:44px;height:60px;object-fit:cover;border-radius:4px;background:#000">` : '<div style="width:44px;height:60px;background:#000;border-radius:4px"></div>'}
+      <div style="flex:1;min-width:0;text-align:left"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escTxt(p.nombre)}${proyActual && proyActual.id === p.id ? ' (abierto)' : ''}</b>
+      <span style="font-size:.8rem;opacity:.7">${fechaCorta(p.fecha)} · ${(p.datos.clips || []).length} archivo(s)</span></div>
+      <button data-abrir="${p.id}" class="prim">Abrir</button><button data-borrar="${p.id}" style="color:var(--rojo)">🗑</button></div>`;
+  fondo.innerHTML = `<div style="background:#1e2430;color:#fff;border-radius:14px;padding:18px;max-width:460px;width:100%;max-height:85vh;overflow:auto;font-family:inherit">
+    <div style="display:flex;align-items:center;margin-bottom:8px"><b style="font-size:1.1rem;flex:1">📂 Mis proyectos</b><button data-cerrar="1">✕</button></div>
+    <div style="font-size:.8rem;opacity:.7;margin-bottom:6px">Quedan guardados en este navegador. Se guardan solos mientras editás.</div>
+    ${todos.length ? todos.map(fila).join('') : '<div style="padding:16px 0;opacity:.7">Todavía no hay proyectos guardados.</div>'}
+    <button data-nuevo="1" style="width:100%;margin-top:12px">➕ Empezar un proyecto nuevo</button></div>`;
+  fondo.onclick = async e => {
+    const t = e.target.closest('button'); if (!t && e.target !== fondo) return;
+    if (e.target === fondo || t.dataset.cerrar) { fondo.remove(); return; }
+    if (t.dataset.abrir) { fondo.remove(); if (proyActual && clips.length) await guardarProyecto(null, false); abrirProyecto(t.dataset.abrir); }
+    else if (t.dataset.borrar) {
+      const p = todos.find(x => x.id === t.dataset.borrar);
+      if (!confirm(`¿Borrar el proyecto "${p.nombre}"? No se puede deshacer.`)) return;
+      await borrarProyecto(p.id); fondo.remove(); verProyectos(); estado(`🗑 Proyecto "${p.nombre}" borrado.`);
+    } else if (t.dataset.nuevo) {
+      fondo.remove(); if (clips.length) await guardarProyecto(null, false); location.reload();
+    }
+  };
+  document.body.appendChild(fondo);
+}
+$('btn-guardar-proy').onclick = async () => {
+  if (!clips.length) { estado('Primero agregá fotos o videos.'); return; }
+  const n = prompt('Nombre del proyecto:', proyActual && !proyActual.nombre.startsWith('Sin nombre') ? proyActual.nombre : '');
+  if (n === null) return;
+  await guardarProyecto(n.trim() || null, true);
+};
+$('btn-mis-proy').onclick = verProyectos;
 cargarTexto(textoAct);
 pintarLogos(); // (después de cargar los efectos de aparecer/irse)
 editorListo = true;
