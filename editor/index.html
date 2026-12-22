@@ -120,7 +120,7 @@ button.btn-ayuda.abierta::after { content:'▾'; color:var(--amarillo); }
 .tl .bloque { position:absolute; top:2px; bottom:2px; border-radius:4px; overflow:hidden; font-size:0.68rem; color:#fff; padding:2px 10px; white-space:nowrap; border:1px solid #000; cursor:grab; }
 .tl .bloque.video { background:#2d4a7a; } .tl .bloque.foto { background:#5a3d7a; } .tl .bloque.audio { background:#1f6b5c; } .tl .bloque.sel { outline:2px solid var(--amarillo); z-index:1; }
 .tl .bloque .borde { position:absolute; top:0; width:8px; height:100%; cursor:ew-resize; background:rgba(255,255,255,0.25); }
-.tl .capa.logo { background:#7a2d4a; } .tl .capa.texto { background:#5c5c1a; } .tl .capa.texto.sel { outline:2px solid var(--amarillo); z-index:1; }
+.tl .capa.logo { background:#7a2d4a; } .tl .capa.tapa { background:#3d4a5c; } .tl .capa.texto { background:#5c5c1a; } .tl .capa.texto.sel { outline:2px solid var(--amarillo); z-index:1; }
 #txt-lista button.act { background:var(--amarillo); color:#111; border-color:var(--amarillo); font-weight:700; }
 #emoji-lista span svg { width:26px; height:26px; }
 .tl .fin-video { position:absolute; top:0; bottom:0; right:0; background:rgba(0,0,0,0.45); border-left:1px dashed #777; pointer-events:none; }
@@ -328,7 +328,7 @@ button.btn-ayuda.abierta::after { content:'▾'; color:var(--amarillo); }
     <div class="fila" style="margin-top:10px;"><b style="font-size:0.9rem;">🙈 Tapar algo (caras, patentes…)</b>
       <button type="button" id="tapa-nueva" style="margin-left:auto;">➕ Agregar tapa</button></div>
     <div id="lista-tapas"></div>
-    <div class="nota ayuda">Aparece un recuadro amarillo en la vista previa: <b>arrastralo con el dedo o el mouse</b> encima de lo que querés tapar y achicalo o agrandalo con Ancho y Alto. Elegí si va todo el video o solo un rato. El recuadro amarillo no sale en el video final.</div>
+    <div class="nota ayuda">Aparece un recuadro amarillo en la vista previa: <b>arrastralo con el dedo o el mouse</b> encima de lo que querés tapar y agrandala o achicala <b>tirando de los cuadraditos de las esquinas</b>. Cuándo tapa: <b>mové o estirá su barra 🙈 en la línea de tiempo</b>, igual que el logo. El recuadro amarillo no sale en el video final.</div>
     <div class="fila">
       <label>Formato</label>
       <select id="formato">
@@ -676,10 +676,7 @@ function pintarTapas() {
       <div class="fila" style="padding-left:22px;"><label>Ancho</label><input type="range" data-k="w" min="3" max="100" value="${Math.round(k.w * 100)}" style="flex:1;min-width:70px;">
         <label>Alto</label><input type="range" data-k="h" min="3" max="100" value="${Math.round(k.h * 100)}" style="flex:1;min-width:70px;"></div>
       <div class="fila" style="padding-left:22px;"><label><input type="checkbox" data-k="todo" ${todo ? 'checked' : ''}> Todo el video</label>
-      ${todo ? '' : `<label>de</label><input type="number" data-k="ini" min="0" step="0.001" value="${k.ini.toFixed(3)}">
-        <label>a</label><input type="number" data-k="fin" min="0" step="0.001" value="${k.fin.toFixed(3)}"><label>seg</label>
-        <button data-a="aca-ini" title="Que empiece donde está la línea amarilla">⇤ Acá</button>
-        <button data-a="aca-fin" title="Que termine donde está la línea amarilla">Acá ⇥</button>`}</div>`;
+        <span class="nota" style="margin:0;">${todo ? 'Para que tape solo un rato, destildá o estirá su barra 🙈 en la línea de tiempo.' : `Tapa de ${k.ini.toFixed(1)} a ${k.fin.toFixed(1)} seg: mové o estirá su barra 🙈 en la línea de tiempo.`}</span></div>`;
     const q = sel => d.querySelector(sel);
     const total = () => duracionTotal() || 1;
     const poner = (a, b) => { k.ini = Math.min(Math.max(0, a), Math.max(0, total() - 0.2)); k.fin = Math.min(total(), Math.max(k.ini + 0.2, b)); pintarTapas(); redibujar(); };
@@ -694,6 +691,7 @@ function pintarTapas() {
     q('[data-a=saca]').onclick = () => { tapas.splice(i, 1); pintarTapas(); redibujar(); };
     el.appendChild(d);
   });
+  if (editorListo) pintarTimeline(); // (22/12) cada tapa tiene su barra en la línea de tiempo
 }
 $('tapa-nueva').onclick = () => { tapas.push({ x: 0.5, y: 0.5, w: 0.3, h: 0.12, modo: 'borroso', ini: null, fin: null }); pintarTapas(); redibujar(); };
 const tapaAux = document.createElement('canvas');
@@ -713,8 +711,22 @@ function dibujarTapas() {
       ctx.save(); ctx.imageSmoothingEnabled = k.modo !== 'cuadritos'; ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(tapaAux, 0, 0, tapaAux.width, tapaAux.height, x, y, w, h); ctx.restore();
     }
-    if (!grabando) { ctx.save(); ctx.strokeStyle = '#f5d800'; ctx.lineWidth = Math.max(2, W / 300); ctx.setLineDash([10, 8]); ctx.strokeRect(x, y, w, h); ctx.restore(); }
+    if (!grabando) {
+      ctx.save(); ctx.strokeStyle = '#f5d800'; ctx.lineWidth = Math.max(2, W / 300); ctx.setLineDash([10, 8]); ctx.strokeRect(x, y, w, h);
+      // (22/12) cuadraditos en las esquinas para agrandar/achicar con el mouse o el dedo (no salen en el video final)
+      const m = ladoAsa(); ctx.setLineDash([]); ctx.fillStyle = '#f5d800'; ctx.strokeStyle = '#000'; ctx.lineWidth = Math.max(1, W / 500);
+      for (const [ex, ey] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) { ctx.fillRect(ex - m / 2, ey - m / 2, m, m); ctx.strokeRect(ex - m / 2, ey - m / 2, m, m); }
+      ctx.restore();
+    }
   }
+}
+// (22/12, pedido del dueño: "inusable") tamaño de los cuadraditos de las esquinas y cuál se tocó
+const ladoAsa = () => Math.max(16, Math.min(lienzo.width, lienzo.height) / 22);
+function esquinaTapa(p, k) {
+  const c = cajaTapa(k), tol = ladoAsa() * 1.2;
+  const esq = [['nw', c.x, c.y], ['ne', c.x + c.w, c.y], ['sw', c.x, c.y + c.h], ['se', c.x + c.w, c.y + c.h]];
+  for (const [n, ex, ey] of esq) if (Math.abs(p.x - ex) <= tol && Math.abs(p.y - ey) <= tol) return n;
+  return null;
 }
 // arrastrar logos y texto sobre la vista previa
 // ---------- varios textos (16/11, pedido del dueño) ----------
@@ -793,6 +805,9 @@ let arrastrando = null;
 function aLienzo(cx, cy) { const r = lienzo.getBoundingClientRect(); return { x: (cx - r.left) / r.width * lienzo.width, y: (cy - r.top) / r.height * lienzo.height }; }
 const dentro = (p, c) => c && p.x >= c.x && p.x <= c.x + c.w && p.y >= c.y && p.y <= c.y + c.h;
 function queHayAhi(p) {
+  // (22/12) las tapas primero: si tocás encima de una tapa (o de su esquina) agarrás la tapa, no el texto ni el logo
+  for (let i = tapas.length - 1; i >= 0; i--) { const k = tapas[i]; if (tapaVisible(k, tActual) && esquinaTapa(p, k)) return k; }
+  for (let i = tapas.length - 1; i >= 0; i--) { const k = tapas[i]; if (tapaVisible(k, tActual) && dentro(p, cajaTapa(k))) return k; }
   for (let i = logos.length - 1; i >= 0; i--) {
     const l = logos[i]; if (logoVisible(l, tActual) && dentro(p, cajaLogo(l))) return l;
   }
@@ -810,26 +825,41 @@ function empezarArrastre(cx, cy) {
   const p = aLienzo(cx, cy), o = queHayAhi(p);
   if (!o) return false;
   arrastrando = { o, dx: p.x - o.x * lienzo.width, dy: p.y - o.y * lienzo.height };
+  if (tapas.includes(o)) {
+    const esq = esquinaTapa(p, o), c = cajaTapa(o);
+    // la esquina de enfrente queda quieta
+    if (esq) arrastrando.esq = { fx: esq.includes('w') ? c.x + c.w : c.x, fy: esq.includes('n') ? c.y + c.h : c.y };
+  }
   return true;
 }
 function moverArrastre(cx, cy) {
   if (!arrastrando) return;
   const p = aLienzo(cx, cy), a = arrastrando;
+  if (a.esq) {
+    const W = lienzo.width, H = lienzo.height, min = 0.03;
+    const px = Math.min(W, Math.max(0, p.x)), py = Math.min(H, Math.max(0, p.y));
+    a.o.w = Math.max(min, Math.abs(px - a.esq.fx) / W); a.o.h = Math.max(min, Math.abs(py - a.esq.fy) / H);
+    a.o.x = (Math.min(px, a.esq.fx) / W) + a.o.w / 2; a.o.y = (Math.min(py, a.esq.fy) / H) + a.o.h / 2;
+    redibujar(); return;
+  }
   a.o.x = Math.min(1, Math.max(0, (p.x - a.dx) / lienzo.width));
   a.o.y = Math.min(1, Math.max(0, (p.y - a.dy) / lienzo.height));
   redibujar();
 }
 lienzo.addEventListener('mousedown', e => { if (empezarArrastre(e.clientX, e.clientY)) e.preventDefault(); });
 window.addEventListener('mousemove', e => moverArrastre(e.clientX, e.clientY));
-window.addEventListener('mouseup', () => { arrastrando = null; });
+// (22/12) al soltar una tapa, las barritas de Ancho/Alto se ponen al día
+const soltarArrastre = () => { const o = arrastrando && arrastrando.o; arrastrando = null; if (o && tapas.includes(o)) pintarTapas(); };
+window.addEventListener('mouseup', soltarArrastre);
 lienzo.addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length === 1 && empezarArrastre(t.clientX, t.clientY)) e.preventDefault(); }, { passive: false });
 lienzo.addEventListener('touchmove', e => { if (arrastrando) { e.preventDefault(); moverArrastre(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
-lienzo.addEventListener('touchend', () => { arrastrando = null; });
+lienzo.addEventListener('touchend', soltarArrastre);
 lienzo.addEventListener('mousemove', e => {
   if (arrastrando) return;
   const p = aLienzo(e.clientX, e.clientY);
   const hay = textos.some(k => dentro(p, k._caja)) || logos.some(l => logoVisible(l, tActual) && dentro(p, cajaLogo(l))) || tapas.some(k => tapaVisible(k, tActual) && dentro(p, cajaTapa(k)));
-  lienzo.style.cursor = hay ? 'move' : '';
+  const esq = tapas.map(k => tapaVisible(k, tActual) && esquinaTapa(p, k)).find(Boolean);
+  lienzo.style.cursor = esq ? (esq === 'nw' || esq === 'se' ? 'nwse-resize' : 'nesw-resize') : hay ? 'move' : '';
 });
 
 // ---------- lupa de la vista previa (2026-12-06, pedido del dueño: "ver un punto exacto del video") ----------
@@ -1629,6 +1659,7 @@ function puntosIman(excepto) {
   clips.forEach(c => { if (c !== excepto) p.push(c.ini, finClip(c)); });
   capas.forEach(k => { if (k !== excepto) p.push(k.ini, k.fin); });
   logos.forEach(l => { if (l !== excepto && l.activo && l.ini != null) p.push(l.ini, l.fin); });
+  tapas.forEach(k => { if (k !== excepto && k.ini != null) p.push(k.ini, k.fin); });
   return p;
 }
 function pegarA(v, puntos, px = 12) {
@@ -1714,7 +1745,8 @@ function pintarTimeline() {
   // logos: una línea por cada logo marcado (barra = cuándo se ve; "Todo el video" = de punta a punta)
   const activos = logos.filter(l => l.activo);
   const conTexto = textos.filter(k => k.txt.trim()), dt = conTexto.length;
-  $('tl-logos').style.height = real && (activos.length + dt) ? `${(activos.length + dt) * 21 + 3}px` : '0';
+  const dtp = tapas.length; // (22/12) cada tapa también tiene su barra, como el logo
+  $('tl-logos').style.height = real && (activos.length + dt + dtp) ? `${(activos.length + dt + dtp) * 21 + 3}px` : '0';
   const barraTexto = real ? conTexto.map((k, n) => {
     const a = k.ini == null ? 0 : k.ini, b = k.ini == null ? real : k.fin;
     return `<div class="capa texto${k === textoAct && dt > 1 ? ' sel' : ''}" data-texto="${textos.indexOf(k) + 1}" style="top:${n * 21 + 2}px;left:${a / total * 100}%;width:${(b - a) / total * 100}%;">
@@ -1724,6 +1756,10 @@ function pintarTimeline() {
     const a = l.ini == null ? 0 : l.ini, b = l.ini == null ? real : l.fin;
     return `<div class="capa logo" data-logo="${logos.indexOf(l)}" style="top:${n * 21 + 2}px;left:${a / total * 100}%;width:${(b - a) / total * 100}%;">
       <span class="borde" data-b="ini" style="left:0;"></span>🏷 ${esc(l.nombre)}<span class="borde" data-b="fin" style="right:0;"></span></div>`;
+  }).join('') : '') + (real ? tapas.map((k, n) => { n += dt + activos.length;
+    const a = k.ini == null ? 0 : k.ini, b = k.ini == null ? real : k.fin;
+    return `<div class="capa tapa" data-tapa="${tapas.indexOf(k)}" style="top:${n * 21 + 2}px;left:${a / total * 100}%;width:${(b - a) / total * 100}%;">
+      <span class="borde" data-b="ini" style="left:0;"></span>🙈 Tapa ${tapas.indexOf(k) + 1}<span class="borde" data-b="fin" style="right:0;"></span></div>`;
   }).join('') : '');
   capas.forEach(k => { k.fin = Math.min(k.fin, real); if (k.ini > k.fin - 0.2) k.ini = Math.max(0, k.fin - 0.2); });
   const { filaDe, n } = filas(capas);
@@ -1792,6 +1828,10 @@ function marcarClipSel() {
       if (capaEl.dataset.texto) {
         const l = textos[+capaEl.dataset.texto - 1];
         if (l !== textoAct) cargarTexto(l);
+        if (l.ini == null) { eraTodo = true; l.ini = 0; l.fin = real; }
+        k = l;
+      } else if (capaEl.dataset.tapa != null) { // (22/12) tapa: igual que el logo
+        const l = tapas[+capaEl.dataset.tapa];
         if (l.ini == null) { eraTodo = true; l.ini = 0; l.fin = real; }
         k = l;
       } else if (capaEl.dataset.logo != null) {
@@ -1885,6 +1925,10 @@ function marcarClipSel() {
     if (a && a.k && textos.includes(a.k)) { // texto: si no se movió y era "Todo el video", sigue siéndolo
       if (!a.movio && a.eraTodo) { a.k.ini = a.k.fin = null; }
       pintarTiempoTexto(); marcarCambio();
+    }
+    if (a && a.k && tapas.includes(a.k)) { // (22/12) tapa: si no se movió y era "Todo el video", sigue siéndolo
+      if (!a.movio && a.eraTodo) { a.k.ini = a.k.fin = null; }
+      pintarTapas();
     }
     if (a && a.k && logos.includes(a.k)) { // logo: si no se movió y era "Todo el video", sigue siéndolo
       if (!a.movio && a.eraTodo) { a.k.ini = a.k.fin = null; }
