@@ -1,5 +1,5 @@
 {
-  "version": 63,
+  "version": 64,
   "habilidades": [
     {
       "nombre": "Precio del bitcoin",
@@ -4118,6 +4118,190 @@
       ],
       "v62": true,
       "v63": true
+    },
+    {
+      "nombre": "Que autos se conectaron (v64)",
+      "frases": [
+        "que autos se conectaron",
+        "que autos se conectaron a trabajar",
+        "que autos salieron a trabajar",
+        "que autos trabajaron",
+        "que autos trabajan",
+        "que autos empezaron a trabajar",
+        "cuales autos se conectaron",
+        "cuales autos se conectaron a trabajar",
+        "cuales autos salieron a trabajar",
+        "cuales autos trabajaron",
+        "cuales autos trabajan",
+        "cuales autos empezaron a trabajar",
+        "cuales de los autos se conectaron",
+        "cuales de los autos se conectaron a trabajar",
+        "cuales de los autos salieron a trabajar",
+        "cuales de los autos trabajaron",
+        "cuales de los autos trabajan",
+        "cuales de los autos empezaron a trabajar",
+        "decime que autos se conectaron",
+        "decime que autos se conectaron a trabajar",
+        "decime que autos salieron a trabajar",
+        "decime que autos trabajaron",
+        "decime que autos trabajan",
+        "decime que autos empezaron a trabajar",
+        "se conectaron autos",
+        "se conectaron los autos",
+        "se conecto algun auto",
+        "algun auto se conecto",
+        "que auto se conecto"
+      ],
+      "acciones": [
+        {
+          "tipo": "decir",
+          "texto": "Te digo cómo está ahora, no todo el día."
+        },
+        {
+          "tipo": "orden",
+          "texto": "que autos estan conectados"
+        }
+      ],
+      "v64": true
+    },
+    {
+      "nombre": "Que motos se conectaron (v64)",
+      "frases": [
+        "que motos se conectaron",
+        "que motos se conectaron a trabajar",
+        "que motos salieron a trabajar",
+        "que motos trabajaron",
+        "que motos trabajan",
+        "que motos empezaron a trabajar",
+        "cuales motos se conectaron",
+        "cuales motos se conectaron a trabajar",
+        "cuales motos salieron a trabajar",
+        "cuales motos trabajaron",
+        "cuales motos trabajan",
+        "cuales motos empezaron a trabajar",
+        "cuales de las motos se conectaron",
+        "cuales de las motos se conectaron a trabajar",
+        "cuales de las motos salieron a trabajar",
+        "cuales de las motos trabajaron",
+        "cuales de las motos trabajan",
+        "cuales de las motos empezaron a trabajar",
+        "decime que motos se conectaron",
+        "decime que motos se conectaron a trabajar",
+        "decime que motos salieron a trabajar",
+        "decime que motos trabajaron",
+        "decime que motos trabajan",
+        "decime que motos empezaron a trabajar",
+        "se conectaron motos",
+        "se conectaron las motos",
+        "se conecto alguna moto",
+        "alguna moto se conecto",
+        "que moto se conecto"
+      ],
+      "acciones": [
+        {
+          "tipo": "decir",
+          "texto": "Te digo cómo está ahora, no todo el día."
+        },
+        {
+          "tipo": "orden",
+          "texto": "que motos estan conectados"
+        }
+      ],
+      "v64": true
+    },
+    {
+      "nombre": "Que conductores se conectaron (v64)",
+      "frases": [
+        "que conductores se conectaron",
+        "que conductores se conectaron a trabajar",
+        "que conductores salieron a trabajar",
+        "que conductores trabajaron",
+        "que conductores trabajan",
+        "que conductores empezaron a trabajar",
+        "cuales conductores se conectaron",
+        "cuales conductores se conectaron a trabajar",
+        "cuales conductores salieron a trabajar",
+        "cuales conductores trabajaron",
+        "cuales conductores trabajan",
+        "cuales conductores empezaron a trabajar",
+        "cuales de los conductores se conectaron",
+        "cuales de los conductores se conectaron a trabajar",
+        "cuales de los conductores salieron a trabajar",
+        "cuales de los conductores trabajaron",
+        "cuales de los conductores trabajan",
+        "cuales de los conductores empezaron a trabajar",
+        "decime que conductores se conectaron",
+        "decime que conductores se conectaron a trabajar",
+        "decime que conductores salieron a trabajar",
+        "decime que conductores trabajaron",
+        "decime que conductores trabajan",
+        "decime que conductores empezaron a trabajar",
+        "se conectaron conductores",
+        "se conectaron los conductores",
+        "se conecto algun conductor",
+        "algun conductor se conecto",
+        "que conductor se conecto",
+        "quien se conecto a trabajar",
+        "quienes se conectaron a trabajar",
+        "quien salio a trabajar",
+        "quienes salieron a trabajar"
+      ],
+      "acciones": [
+        {
+          "tipo": "decir",
+          "texto": "Te digo cómo está ahora, no todo el día."
+        },
+        {
+          "tipo": "orden",
+          "texto": "que conductores estan conectados"
+        }
+      ],
+      "v64": true
+    },
+    {
+      "nombre": "Que choferes se conectaron (v64)",
+      "frases": [
+        "que choferes se conectaron",
+        "que choferes se conectaron a trabajar",
+        "que choferes salieron a trabajar",
+        "que choferes trabajaron",
+        "que choferes trabajan",
+        "que choferes empezaron a trabajar",
+        "cuales choferes se conectaron",
+        "cuales choferes se conectaron a trabajar",
+        "cuales choferes salieron a trabajar",
+        "cuales choferes trabajaron",
+        "cuales choferes trabajan",
+        "cuales choferes empezaron a trabajar",
+        "cuales de los choferes se conectaron",
+        "cuales de los choferes se conectaron a trabajar",
+        "cuales de los choferes salieron a trabajar",
+        "cuales de los choferes trabajaron",
+        "cuales de los choferes trabajan",
+        "cuales de los choferes empezaron a trabajar",
+        "decime que choferes se conectaron",
+        "decime que choferes se conectaron a trabajar",
+        "decime que choferes salieron a trabajar",
+        "decime que choferes trabajaron",
+        "decime que choferes trabajan",
+        "decime que choferes empezaron a trabajar",
+        "se conectaron choferes",
+        "se conectaron los choferes",
+        "se conecto algun chofer",
+        "algun chofer se conecto",
+        "que chofer se conecto"
+      ],
+      "acciones": [
+        {
+          "tipo": "decir",
+          "texto": "Te digo cómo está ahora, no todo el día."
+        },
+        {
+          "tipo": "orden",
+          "texto": "que choferes estan conectados"
+        }
+      ],
+      "v64": true
     }
   ],
   "motor": ""
