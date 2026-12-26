@@ -1,5 +1,5 @@
 {
-  "version": 64,
+  "version": 65,
   "habilidades": [
     {
       "nombre": "Precio del bitcoin",
@@ -4302,6 +4302,21 @@
         }
       ],
       "v64": true
+    },
+    {
+      "nombre": "Que viajes se pidieron (v65)",
+      "regex": "^(?:(?:mostrame|muestrame|mostra|decime|deci|contame|pasame|quiero ver|ver) (?:cuales fueron |que )?(?:los |las )?(?:viajes|pedidos|envios)(?: de pepe)?(?:(?: que)?(?: se)? (?:solicitaron|pidieron|hicieron|solicitados|pedidos|hechos))?|(?:cuales|que) (?:fueron|son) (?:los |las )?(?:viajes|pedidos|envios)(?: de pepe)?(?:(?: que)?(?: se)? (?:solicitaron|pidieron|hicieron|solicitados|pedidos|hechos))?|(?:que|cuales) (?:viajes|pedidos|envios) (?:se )?(?:solicitaron|pidieron|hicieron|entraron|hubieron)|(?:los )?(?:viajes|pedidos|envios) (?:que se (?:solicitaron|pidieron|hicieron)|solicitados))(?: por favor)?$",
+      "acciones": [
+        {
+          "tipo": "decir",
+          "texto": "Te digo los de hoy."
+        },
+        {
+          "tipo": "orden",
+          "texto": "cuantos viajes hubo hoy"
+        }
+      ],
+      "v65": true
     }
   ],
   "motor": ""
