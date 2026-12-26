@@ -1,5 +1,5 @@
 {
-  "version": 66,
+  "version": 67,
   "habilidades": [
     {
       "nombre": "Precio del bitcoin",
@@ -4344,6 +4344,21 @@
         }
       ],
       "v66": true
+    },
+    {
+      "nombre": "Nada (v67)",
+      "regex": "^(?:pepe )?(?:no )?(?:(?:nada|nada nada|nada mas|nada de nada|por ahora nada|nada por ahora|al final nada|no quiero nada|no necesito nada|quiero nada|necesito nada|no era nada|era nada|no dije nada|dije nada|no te dije nada|nada deja|nada dejalo|nada olvidate|nada gracias))(?: pepe)?(?: gracias)?(?: por favor)?$",
+      "acciones": [
+        {
+          "tipo": "decir",
+          "textos": [
+            "Dale.",
+            "Bueno, acá estoy.",
+            "Listo, cualquier cosa me llamás."
+          ]
+        }
+      ],
+      "v67": true
     }
   ],
   "motor": ""
