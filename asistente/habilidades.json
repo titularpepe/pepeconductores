@@ -1,5 +1,5 @@
 {
-  "version": 65,
+  "version": 66,
   "habilidades": [
     {
       "nombre": "Precio del bitcoin",
@@ -4317,6 +4317,33 @@
         }
       ],
       "v65": true
+    },
+    {
+      "nombre": "Cambiar la tarifa (v66)",
+      "regex": "^(?:me )?(?:(?:podes|puedes|podrias|quiero|necesito|quiero que|necesito que|hay que|como hago para|como) )?(?:cambiar|cambiarme|cambio|cambia|cambiame|cambies|modificar|modifica|modificame|modifico|actualizar|actualiza|actualizame|subir|subi|subime|bajar|baja|bajame|ajustar|ajusta) (?:la |las |el )?(?:tarifas?|precio del kilometro|precio del viaje|precio de los viajes)(?: (?:de|del|para) (?:la |el |los |las )?(?:pepe|autos?|motos?|cadeteria|cadetes?|espera|viajes?|kilometro))?(?: (?:a|en) (?:\\$ ?)?[0-9.,]+(?: pesos)?)?(?: por favor)?$",
+      "acciones": [
+        {
+          "tipo": "decir",
+          "texto": "Yo todavía no puedo cambiar la tarifa. Te digo cómo está ahora y te abro Superpepe."
+        },
+        {
+          "tipo": "consultar",
+          "url": "https://firestore.googleapis.com/v1/projects/pepe-conductores/databases/(default)/documents/config/tarifas",
+          "campo": "fields.auto.integerValue",
+          "plantilla": "Auto: {} pesos por kilómetro."
+        },
+        {
+          "tipo": "consultar",
+          "url": "https://firestore.googleapis.com/v1/projects/pepe-conductores/databases/(default)/documents/config/tarifas",
+          "campo": "fields.moto.integerValue",
+          "plantilla": "Moto: {} pesos por kilómetro."
+        },
+        {
+          "tipo": "abrir_url",
+          "url": "https://pepe-conductores.web.app/superpepe.html"
+        }
+      ],
+      "v66": true
     }
   ],
   "motor": ""
