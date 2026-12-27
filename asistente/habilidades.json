@@ -1,5 +1,5 @@
 {
-  "version": 68,
+  "version": 69,
   "habilidades": [
     {
       "nombre": "Precio del bitcoin",
@@ -4370,6 +4370,32 @@
         }
       ],
       "v68": true
+    },
+    {
+      "nombre": "Que me decis de los viajes (v69)",
+      "regex": "^(?:(?:que|algo) (?:me )?(?:podes|puedes|podrias|sabes|tenes)(?: para)? ?(?:decirme|decir|contarme|contar)?|que (?:me )?(?:decis|dices|contas|cuentas)|que (?:hay|se sabe|novedades hay|novedades tenes)|(?:contame|decime|hablame|informame)(?: algo)?) (?:de|sobre|con) (?:los )?(?:viajes|pedidos|envios)(?: de pepe)?(?: de hoy| hoy)?(?: por favor)?$",
+      "acciones": [
+        {
+          "tipo": "decir",
+          "texto": "Te digo los de hoy."
+        },
+        {
+          "tipo": "orden",
+          "texto": "cuantos viajes hubo hoy"
+        }
+      ],
+      "v69": true
+    },
+    {
+      "nombre": "Viajes perdidos de hoy (v69)",
+      "regex": "^(?:decime )?(?:cuantos?|cuantas?|que) (?:viajas?|viajes?|viajo|viajar|viajeros?) (?:se )?(?:perdidos?|perdidas?|perdieron|perdio|perdimos)(?: (?:hay|hubo|tenemos|tengo|van))?(?: de hoy| hoy)?(?: por favor)?$",
+      "acciones": [
+        {
+          "tipo": "orden",
+          "texto": "cuantos viajes perdidos hay hoy"
+        }
+      ],
+      "v69": true
     }
   ],
   "motor": ""
