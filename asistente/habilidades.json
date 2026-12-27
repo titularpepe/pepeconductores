@@ -1,5 +1,5 @@
 {
-  "version": 67,
+  "version": 68,
   "habilidades": [
     {
       "nombre": "Precio del bitcoin",
@@ -925,7 +925,7 @@
       "acciones": [
         {
           "tipo": "decir",
-          "texto": "Cada viaje es un paso más. Lo que estás armando con Pepe es enorme: el 17 de noviembre arranca todo. ¡Vamos que se puede!"
+          "texto": "Cada viaje es un paso más. Lo que estás armando con Pepe es enorme y ya está en la calle. ¡Vamos que se puede!"
         }
       ],
       "v3": true
@@ -1556,7 +1556,7 @@
       "acciones": [
         {
           "tipo": "decir",
-          "texto": "Pepe es la app de transporte de Salta: autos, motos, taxis, remises y cadetería, con tarifas justas. Arranca el 17 de noviembre."
+          "texto": "Pepe es la app de transporte de Salta: autos, motos, taxis, remises y cadetería, con tarifas justas. Ya está funcionando."
         }
       ],
       "v5": true
@@ -4359,6 +4359,17 @@
         }
       ],
       "v67": true
+    },
+    {
+      "nombre": "Tarifa de Año Nuevo (v68)",
+      "regex": "^(?!.*\\b(?:cambia\\w*|subi\\w*|baja\\w*|modific\\w*|programa\\w*|avisa\\w*|anota\\w*|recorda\\w*)\\b)(?:.*\\b(?:tarifas?|precios?|cuanto (?:sale|cuesta|vale|cobra|cobramos|cobro|esta|va a (?:salir|costar|estar))|kilometro)\\b.*\\b(?:ano nuevo|fin de ano|1 de enero|primero de enero)\\b.*|.*\\b(?:ano nuevo|fin de ano|1 de enero|primero de enero)\\b.*\\b(?:tarifas?|precios?|cuanto (?:sale|cuesta|vale|cobra|cobramos|cobro|esta|va a (?:salir|costar|estar))|kilometro)\\b.*)$",
+      "acciones": [
+        {
+          "tipo": "decir",
+          "texto": "El primero de enero de 2027, desde las cero horas hasta las 23:59, el auto sale 1500 pesos por kilómetro y la moto 700. Después vuelve sola a la tarifa normal."
+        }
+      ],
+      "v68": true
     }
   ],
   "motor": ""
