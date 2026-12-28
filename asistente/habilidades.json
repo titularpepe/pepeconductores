@@ -1,5 +1,5 @@
 {
-  "version": 69,
+  "version": 70,
   "habilidades": [
     {
       "nombre": "Precio del bitcoin",
@@ -4396,6 +4396,32 @@
         }
       ],
       "v69": true
+    },
+    {
+      "nombre": "Dar permiso de archivos (v70)",
+      "regex": "^(?!.*\\bpermiso de archivos\\b)(?:pepe )?(?:(?:quiero |necesito )?(?:dar|darte|darle|dame|da|doy|te doy|activar|activa|habilitar|habilita|abrir|abri|pedir|pedi) )?(?:el |los |un )?(?:permisos?|acceso) (?:de|a|para|del|al) (?:todos )?(?:los |el )?(?:archivos?|audios?)(?: de (?:whatsapp|wasap))?(?: por favor)?$",
+      "acciones": [
+        {
+          "tipo": "orden",
+          "texto": "dar permiso de archivos"
+        }
+      ],
+      "v70": true
+    },
+    {
+      "nombre": "Último audio de WhatsApp (v70)",
+      "regex": "^(?:pepe )?(?:(?:quiero |queres )?(?:reproduci|reproducir|reproducime|reproduce|pone|poneme|poner|pasa|pasame|escuchar|escucha|oir) )?(?:el |mi )?(?:ultimo audio|audio ultimo|ultimo mensaje de (?:voz|audio))(?: que (?:me )?(?:llego|mandaron|enviaron))?(?: (?:de|del) (?:whatsapp|wasap))?(?: por favor)?$",
+      "acciones": [
+        {
+          "tipo": "orden",
+          "texto": "reproduci el audio"
+        },
+        {
+          "tipo": "decir",
+          "texto": " "
+        }
+      ],
+      "v70": true
     }
   ],
   "motor": ""
