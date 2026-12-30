@@ -1,5 +1,5 @@
 {
-  "version": 70,
+  "version": 71,
   "habilidades": [
     {
       "nombre": "Precio del bitcoin",
@@ -4422,6 +4422,21 @@
         }
       ],
       "v70": true
+    },
+    {
+      "nombre": "Cómo va el servidor (v71)",
+      "regex": "^(?:pepe )?(?:(?:decime|fijate|mira|revisa|contame) )?(?:si )?(?:(?:como|que tal) (?:va|anda|esta|sigue|viene|funciona|esta andando|esta funcionando) (?:el )?(?:servidor|server)(?: de pepe)?|(?:anda|funciona|responde|contesta|esta (?:andando|funcionando|activo|prendido|caido|bien)|se cayo) (?:el )?(?:servidor|server)(?: de pepe)?|(?:el )?(?:servidor|server)(?: de pepe)? (?:anda|funciona|responde|contesta|esta (?:andando|funcionando|activo|prendido|caido|bien)|se cayo)|(?:el )?estado del (?:servidor|server)(?: de pepe)?)(?: bien)?(?: hoy| ahora)?(?: por favor)?$",
+      "acciones": [
+        {
+          "tipo": "decir",
+          "texto": "Le pregunté al servidor por los viajes de hoy. Si te doy los datos, está andando."
+        },
+        {
+          "tipo": "orden",
+          "texto": "cuantos viajes hubo hoy"
+        }
+      ],
+      "v71": true
     }
   ],
   "motor": ""
