@@ -1,5 +1,5 @@
 {
-  "version": 71,
+  "version": 72,
   "habilidades": [
     {
       "nombre": "Precio del bitcoin",
@@ -4437,6 +4437,25 @@
         }
       ],
       "v71": true
+    },
+    {
+      "nombre": "Cómo está la tarifa (v72)",
+      "regex": "^(?:(?:bien|bueno|che|pepe|hola|a ver|dale|y|ok) )*(?:(?:me (?:decis|podes decir)|decime|contame|quiero saber|sabes) )?(?:(?:como|cuanto|a cuanto|en cuanto) (?:esta|estan|va|van|anda|andan|quedo|quedaron)(?: (?:hoy|ahora|en este momento|actualmente))?|(?:cual|cuales) (?:es|son)|que|ver)? ?(?:la |las )?tarifas?(?: (?:actual|actuales|vigente|vigentes))?(?: (?:de|en) (?:pepe|los viajes))?(?: (?:hay|tenemos|esta|estan))?(?: (?:hoy|ahora|en este momento|actualmente))?(?: por favor)?$",
+      "acciones": [
+        {
+          "tipo": "consultar",
+          "url": "https://firestore.googleapis.com/v1/projects/pepe-conductores/databases/(default)/documents/config/tarifas",
+          "campo": "fields.auto.integerValue",
+          "plantilla": "Ahora el auto está a {} pesos por kilómetro."
+        },
+        {
+          "tipo": "consultar",
+          "url": "https://firestore.googleapis.com/v1/projects/pepe-conductores/databases/(default)/documents/config/tarifas",
+          "campo": "fields.moto.integerValue",
+          "plantilla": "La moto, a {} pesos por kilómetro."
+        }
+      ],
+      "v72": true
     }
   ],
   "motor": ""
