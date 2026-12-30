@@ -1,5 +1,5 @@
 {
-  "version": 72,
+  "version": 73,
   "habilidades": [
     {
       "nombre": "Precio del bitcoin",
@@ -4456,6 +4456,17 @@
         }
       ],
       "v72": true
+    },
+    {
+      "nombre": "Nombre del móvil (v73)",
+      "regex": "^(?!como se llama el conductor \\d+$)(?:(?:pepe|bien|bueno|a ver|y) )*(?:(?:decime|deci|dime|contame|pasame|dame|quiero saber|sabes) )?(?:(?:cual es |cual era )?(?:el )?nombre (?:del|de la|de el|de)|como se llama(?: el (?:conductor|chofer))?(?: del| de la| el| la)?|(?:quien|quienes) (?:es|maneja|anda en|esta en|tiene)(?: el (?:conductor|chofer))?(?: del| de la| el| la| en el)?|de quien es(?: el| la)?) (?:movil|unidad|conductor|chofer)(?: numero| nro)? (\\d{1,4})$",
+      "acciones": [
+        {
+          "tipo": "orden",
+          "texto": "como se llama el conductor {1}"
+        }
+      ],
+      "v73": true
     }
   ],
   "motor": ""
