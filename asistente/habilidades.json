@@ -1,5 +1,5 @@
 {
-  "version": 73,
+  "version": 74,
   "habilidades": [
     {
       "nombre": "Precio del bitcoin",
@@ -4467,6 +4467,21 @@
         }
       ],
       "v73": true
+    },
+    {
+      "nombre": "Hay algún error (v74)",
+      "regex": "^(?:(?:pepe|bien|bueno|a ver|y) )*(?:(?:decime|fijate|mira|revisa|contame|sabes) )?(?:si )?(?:(?:hay|hubo|tenemos|aparecio|aparecieron) (?:algun |alguna |algunos |algunas |un |una |muchos |muchas )?(?:error|errores|falla|fallas|fallo|fallos)|(?:revisa|revisame|busca|buscame|fijate) (?:si hay )?(?:los |las |algun |alguna )?(?:error|errores|falla|fallas|fallo|fallos))(?: (?:en|de|del) (?:el )?(?:servidor|server|sistema|pepe|la app))?(?: de pepe)?(?: hoy| ahora)?$",
+      "acciones": [
+        {
+          "tipo": "decir",
+          "texto": "La lista de errores todavía no la sé revisar, pero le pregunté al servidor cómo está."
+        },
+        {
+          "tipo": "orden",
+          "texto": "como esta el servidor ahora mismo"
+        }
+      ],
+      "v74": true
     }
   ],
   "motor": ""
